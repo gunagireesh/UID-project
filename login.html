@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login | Indian Travel Explorer</title>
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .logo-container {
+        min-width: unset;
+        margin-bottom: 16px;
+      }
+    .login-bg {
+      background: linear-gradient(to right, #e0f2f7, #c2e0f0, #a0d2eb),
+        url('travel-background.jpg') center/cover no-repeat;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-container {
+      background: rgba(255,255,255,0.95);
+      padding: 2.5rem 2rem 2rem 2rem;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+      min-width: 340px;
+      max-width: 375px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #244891;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      color: #294c6f;
+      font-weight: 500;
+      text-align: left;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #b5d0f7;
+      border-radius: 7px;
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      background: #f6fbff;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus {
+      border-color: #244891;
+    }
+    button {
+      width: 100%;
+      padding: 11px 0;
+      margin-top: 1.5rem;
+      background: #244891;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #3765ba;
+    }
+    .extras {
+      margin-top: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: #567bac;
+    }
+    .extras a {
+      color: #244891;
+      text-decoration: none;
+    }
+    .signup-link {
+      margin-top: 2.1rem;
+      font-size: 1rem;
+      color: #294c6f;
+    }
+    .signup-link a {
+      color: #244891;
+      font-weight: 500;
+      text-decoration: underline;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 130px;
+      /* Logo block visually spans tall height */
+    }
+    .logo-container img {
+  height: 180px;  /* even bigger */
+  width: 180px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #244891;
+  box-shadow: 0 2px 14px rgba(36,72,145,0.14);
+}
+  </style>
+  <!-- Prevent caching -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+</head>
+<body>
+  <div class="login-bg">
+    <form id="loginForm" class="login-container">
+      <div class="logo-container">
+        <img src="logo.png" alt="India Travel Explorer Logo" />
+      </div>
+      <h2>Indian Travel Explorer</h2>
+      <label for="username">Username or Email</label>
+      <input type="text" id="username" name="username" placeholder="Enter username or email" required />
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter password" required />
+      <button type="submit">Login</button>
+      <div class="extras">
+        <label><input type="checkbox" name="remember" /> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <div class="signup-link">
+        New to Indian Travel Explorer? <a href="#">Sign up</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      // Set login flag - in real app, authenticate here
+      sessionStorage.setItem("isLoggedIn", "true");
+      // Redirect to index.html after login
+      window.location.href = "index.html";
+    });
+
+    // On login page load, prevent showing previous logged-in pages when back button clicked
+    window.history.pushState(null, null, window.location.href);
+    window.onpopstate = function () {
+      // If not logged in, stay on login page
+      if (!sessionStorage.getItem("isLoggedIn")) {
+        window.location.href = window.location.href;
+      }
+    };
+  </script>
+</body>
+</html>

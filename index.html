@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Travel Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
+
+    <style>
+        /* General Body & Typography */
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif; /* Modern sans-serif for body */
+            background: linear-gradient(to right, #e0f2f7, #c2e0f0, #a0d2eb); /* Softer blue gradient */
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1, h2 {
+            font-family: 'Lora', serif; /* Elegant serif for headings */
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        
+
+        h2 {
+            font-size: 2.2em;
+            border-bottom: 2px solid #a0d2eb;
+            padding-bottom: 10px;
+            display: inline-block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* State Gallery */
+        .state-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* Slightly larger cards */
+            gap: 30px; /* Increased gap */
+            margin-top: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        .state-card {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            padding: 15px; /* Increased padding */
+            border-radius: 12px; /* Slightly more rounded */
+            background-color: rgba(255, 255, 255, 0.9); /* More opaque background */
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1); /* Stronger shadow */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .state-card:hover {
+            transform: translateY(-8px) scale(1.02); /* More pronounced lift */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); /* Stronger hover shadow */
+            background-color: #e6f7ff; /* Light blue hover background */
+        }
+
+        .state-image {
+            width: 110px; /* Slightly larger image */
+            height: 110px;
+            border-radius: 50%;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin: 0 auto 15px auto; /* Added bottom margin */
+            border: 3px solid #a0d2eb; /* Border around image */
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        .state-image img {
+            width: 100%;
+            height: auto;
+            display: block; /* Remove extra space below image */
+        }
+
+        .state-name {
+            font-size: 1.05em; /* Slightly larger font */
+            font-weight: 600;
+            color: #34495e;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        /* Place Cards (List View) */
+        .place {
+            display: flex;
+            gap: 25px; /* Increased gap */
+            align-items: flex-start;
+            background-color: rgba(255, 255, 255, 0.95); /* More opaque */
+            padding: 20px; /* Increased padding */
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px; /* Increased margin */
+            cursor: pointer;
+            animation: fadeInUp 0.6s ease; /* Slightly slower animation */
+        }
+
+        .place:hover {
+            transform: translateY(-5px) scale(1.005); /* Subtle lift and scale */
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .place img {
+            width: 100%;
+            max-width: 250px; /* Adjusted max-width for list image */
+            height: 180px; /* Fixed height for consistency */
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .place-info h3 {
+            margin: 0 0 10px;
+            color: #2c3e50;
+            font-size: 1.6em;
+            text-align: left; /* Align text left in info block */
+        }
+
+        .place-info p {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 10px;
+            text-align: left; /* Align text left in info block */
+        }
+
+        .place-info strong {
+            color: #2c3e50;
+            font-weight: 600;
+            text-align: left; /* Align text left in info block */
+        }
+
+        /* Back Button */
+        .back-btn {
+            margin-bottom: 30px; /* Increased margin */
+            display: block;
+            padding: 12px 25px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            font-size: 1em;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .back-btn:hover {
+            background: #34495e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* View Management */
+        #places-view, #detail-view {
+            display: none;
+            animation: fadeIn 0.7s ease-in-out;
+            padding-top: 20px; /* Add some top padding */
+        }
+
+        /* Place Detail View */
+        #place-detail {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px; /* More padding */
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        #place-detail h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            color: #2c3e50;
+            border-bottom: 3px solid #a0d2eb;
+            padding-bottom: 15px;
+        }
+
+        #place-detail img {
+            max-width: 700px; /* Larger image in detail view */
+            height: auto;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin: 0 auto 30px auto;
+            display: block;
+        }
+
+        /* Detail Info Grid */
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Default to single column */
+            gap: 15px 30px; /* Row gap, column gap */
+            margin-top: 20px;
+        }
+
+        .detail-info-grid p {
+            margin: 0;
+            font-size: 1.1em;
+            color: #444;
+            text-align: left; /* Ensure text aligns left within grid items */
+        }
+
+        .detail-info-grid strong {
+            color: #2c3e50;
+            font-weight: 700;
+            display: inline; /* Keep strong inline with text */
+        }
+
+        /* Google Map Styling */
+        #map {
+            border: 1px solid #a0d2eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Media Queries for Responsiveness */
+        @media screen and (min-width: 768px) {
+            .detail-info-grid {
+                grid-template-columns: repeat(2, 1fr); /* Two columns on larger screens */
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            h2 {
+                font-size: 1.8em;
+            }
+
+            .state-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 20px;
+            }
+
+            .state-image {
+                width: 90px;
+                height: 90px;
+            }
+
+            .state-name {
+                font-size: 0.9em;
+            }
+
+            .place {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .place img {
+                max-width: 100%;
+                height: auto;
+            }
+
+            .place-info h3, .place-info p, .place-info strong {
+                text-align: center; /* Center text for mobile place cards */
+            }
+
+            #place-detail {
+                padding: 20px;
+            }
+
+            #place-detail h2 {
+                font-size: 2em;
+            }
+
+            #place-detail img {
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .detail-info-grid p {
+                font-size: 1em;
+                text-align: center; /* Center text for mobile detail grid */
+            }
+        }
+        .logout-btn, button {
+            display: inline-block;
+            top: 20px;
+            right: 20px;
+            background: #2c3e50;
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 26px;
+            margin-top: 18px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+         }
+         .logout-btn:hover, button:hover {
+            background: #2c3e50;
+          }
+          .header-wrapper {
+      display: flex;
+      align-items: stretch; /* Logo matches header height */
+      padding: 20px 32px 10px;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 130px;
+      /* Logo block visually spans tall height */
+    }
+    .logo-container img {
+      height: 180px;  /* even bigger */
+      width: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #2c3e50;
+      box-shadow: 0 2px 14px rgba(36,72,145,0.14);
+}
+
+    .header-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-left: 36px; /* Push right, space for logo */
+    }
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      font-size: 3em;
+      margin: 0 0 0.2em 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #2c3e50;
+      line-height: 1.05;
+      letter-spacing: 1.5px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.09);
+    }
+    .header-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header-buttons button {
+      background: #2c3e50;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 30px;
+      font-size: 1.05em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .header-buttons button:hover {
+      background: #3765ba;
+    }
+    .search-container {
+      margin: 18px 0 0 0;
+      width: 100%;
+      text-align: left;
+    }
+    #search-bar {
+      width: 90%;
+      max-width: 600px;
+      padding: 16px 24px;
+      border-radius: 40px;
+      border: 1.5px solid #a0d2eb;
+      font-size: 1.15em;
+    }
+    #search-bar:focus {
+      border-color: #2c3e50;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.14);
+      transform: translateY(-2px);
+    }
+    @media (max-width: 700px) {
+      .header-wrapper {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-content {
+        margin-left: 0;
+      }
+      .logo-container {
+        min-width: unset;
+        margin-bottom: 16px;
+      }
+    }
+/* SELECT (DROPDOWN) STYLES - Styled to look like a button */
+        #ticket-category {
+            /* Button appearance styles */
+            background-color: #2c3e50; /* A common button blue color */
+            color: white; /* White text for contrast */
+            border: 2px solid black; /* Darker border for depth */
+            cursor: pointer;
+            
+            /* Increased size styles */
+            padding: 18px 20px 18px 18px; /* Increased padding, especially on the right to accommodate the arrow */
+            font-size: 24px; 
+            font-weight: bold; /* Added bold to mimic button text */
+            
+            /* General styling */
+            border-radius: 10px; 
+            width: 100%; 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            
+            /* Standard appearance removal - this is crucial for custom styling */
+            -webkit-appearance: none; 
+            -moz-appearance: none;    
+            appearance: none;         
+
+            /* Custom arrow (optional, but needed to match button look) */
+            /* This is a basic way to add a downward arrow using SVG data and CSS */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M10%203.5L6%207.5L2%203.5L1.5%204L6%208.5L10.5%204L10%203.5Z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 10px;
+        }
+
+        /* Style the options to be readable, otherwise they default to the button's color (white) */
+        #ticket-category option {
+            color: black;
+            background-color:rgb(107, 111, 112);
+        }
+
+
+
+    </style>
+
+
+<main>
+
+  </head>
+<body>
+
+<header>
+    <div class="header-wrapper">
+      <div class="logo-container">
+        <img src="logo.png" alt="India Travel Explorer Logo" />
+      </div>
+      <div class="header-content">
+        <div class="header-container">
+          <h1>India Travel Explorer</h1>
+          <div class="header-buttons">
+            <button onclick="window.location.href='login.html'">Logout</button>
+            <div class="category-container">
+        <select id="ticket-category" onchange="goToTicketSite(this)">
+            <option value="">Book tickets</option> 
+            <option value="https://www.goindigo.in/flights">Flights</option>
+            <option value="https://www.irctc.co.in/nget/redirect?pnr=2108873329&service=PRS_MEAL_BOOKING">Trains</option>
+            <option value="https://www.abhibus.com/">Busses</option>
+            <option value="https://www.makemytrip.com/hotels/">Hotels</option>
+            <option value="https://book.olacabs.com/">Cabs</option>
+        </select>
+            </div>   
+          </div>
+        </div>
+        <div class="search-container">
+          <input type="text" id="search-bar" placeholder="Search places..." onkeyup="searchPlaces()">
+        </div>
+      </div>
+    </div>
+  </header>
+
+    <section class="state-gallery" id="state-gallery">
+        <div class="state-card" data-state="AndhraPradesh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-andhra-pradesh-map-political-administrative-map-andhra-pradesh-with-districts_622214-739.jpg" alt="Andhra Pradesh" />
+            </div>
+            <div class="state-name">Andhra Pradesh</div>
+        </div>
+
+        <div class="state-card" data-state="ArunachalPradesh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-arunachal-pradesh-map-political-administrative-map-arunachal-pradesh_622214-740.jpg" alt="Arunachal Pradesh" />
+            </div>
+            <div class="state-name">Arunachal Pradesh</div>
+        </div>
+
+        <div class="state-card" data-state="Assam">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-assam-map-political-administrative-map-assam-with-districts_622214-741.jpg" alt="Assam" />
+            </div>
+            <div class="state-name">Assam</div>
+        </div>
+
+        <div class="state-card" data-state="Bihar">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-bihar-map-political-administrative-map-bihar-with-districts_622214-742.jpg" alt="Bihar" />
+            </div>
+            <div class="state-name">Bihar</div>
+        </div>
+
+        <div class="state-card" data-state="Chhattisgarh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-chhattisgarh-map-political-administrative-map-chhattisgarh-with-districts_622214-743.jpg" alt="Chhattisgarh" />
+            </div>
+            <div class="state-name">Chhattisgarh</div>
+        </div>
+
+        <div class="state-card" data-state="Goa">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-goa-map-political-administrative-map-goa-with-districts_622214-747.jpg" alt="Goa" />
+            </div>
+            <div class="state-name">Goa</div>
+        </div>
+
+        <div class="state-card" data-state="Gujarat">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-gujarat-map-political-administrative-map-gujarat-with-districts_622214-748.jpg" alt="Gujarat" />
+            </div>
+            <div class="state-name">Gujarat</div>
+        </div>
+
+        <div class="state-card" data-state="Haryana">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-haryana-map-political-administrative-map-haryana-with-districts_622214-749.jpg" alt="Haryana" />
+            </div>
+            <div class="state-name">Haryana</div>
+        </div>
+
+        <div class="state-card" data-state="HimachalPradesh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-himachal-pradesh-map-political-administrative-map-himachal-pradesh_622214-750.jpg" alt="Himachal Pradesh" />
+            </div>
+            <div class="state-name">Himachal Pradesh</div>
+        </div>
+
+        <div class="state-card" data-state="Jharkhand">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-jharkhand-map-political-administrative-map-jharkhand-with-districts_622214-751.jpg" alt="Jharkhand" />
+            </div>
+            <div class="state-name">Jharkhand</div>
+        </div>
+
+        <div class="state-card" data-state="Karnataka">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-karnataka-map-political-administrative-map-karnataka-with-districts_622214-752.jpg" alt="Karnataka" />
+            </div>
+            <div class="state-name">Karnataka</div>
+        </div>
+
+        <div class="state-card" data-state="Kerala">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-kerala-map-political-administrative-map-kerala-with-districts_622214-753.jpg" alt="Kerala" />
+            </div>
+            <div class="state-name">Kerala</div>
+        </div>
+
+        <div class="state-card" data-state="MadhyaPradesh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-madhya-pradesh-map-political-administrative-map-madhya-pradesh-with-districts_622214-754.jpg" alt="Madhya Pradesh" />
+            </div>
+            <div class="state-name">Madhya Pradesh</div>
+        </div>
+
+        <div class="state-card" data-state="Maharashtra">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-maharashtra-map-political-administrative-map-maharashtra-with-districts_622214-755.jpg" alt="Maharashtra" />
+            </div>
+            <div class="state-name">Maharashtra</div>
+        </div>
+
+        <div class="state-card" data-state="Manipur">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-manipur-map-political-administrative-map-manipur-with-districts_622214-756.jpg" alt="Manipur" />
+            </div>
+            <div class="state-name">Manipur</div>
+        </div>
+
+        <div class="state-card" data-state="Meghalaya">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-meghalaya-map-political-administrative-map-meghalaya-with-districts_622214-757.jpg" alt="Meghalaya" />
+            </div>
+            <div class="state-name">Meghalaya</div>
+        </div>
+
+        <div class="state-card" data-state="Mizoram">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-mizoram-map-political-administrative-map-mizoram-with-districts_622214-758.jpg" alt="Mizoram" />
+            </div>
+            <div class="state-name">Mizoram</div>
+        </div>
+
+        <div class="state-card" data-state="Nagaland">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-nagaland-map-political-administrative-map-nagaland-with-districts_622214-759.jpg" alt="Nagaland" />
+            </div>
+            <div class="state-name">Nagaland</div>
+        </div>
+
+        <div class="state-card" data-state="Odisha">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-odisha-map-political-administrative-map-odisha-with-districts_622214-760.jpg" alt="Odisha" />
+            </div>
+            <div class="state-name">Odisha</div>
+        </div>
+
+        <div class="state-card" data-state="Punjab">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-punjab-map-political-administrative-map-punjab-with-districts_622214-761.jpg" alt="Punjab" />
+            </div>
+            <div class="state-name">Punjab</div>
+        </div>
+
+        <div class="state-card" data-state="Rajasthan">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-rajasthan-map-political-administrative-map-rajasthan-with-districts_622214-762.jpg" alt="Rajasthan" />
+            </div>
+            <div class="state-name">Rajasthan</div>
+        </div>
+
+        <div class="state-card" data-state="Sikkim">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-sikkim-map-political-administrative-map-sikkim-with-districts_622214-763.jpg" alt="Sikkim" />
+            </div>
+            <div class="state-name">Sikkim</div>
+        </div>
+
+        <div class="state-card" data-state="Tamilnadu">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-tamil-nadu-map-political-administrative-map-tamil-nadu-with-districts_622214-764.jpg" alt="Tamil Nadu" />
+            </div>
+            <div class="state-name">Tamil Nadu</div>
+        </div>
+
+        <div class="state-card" data-state="Telangana">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-telangana-map-political-administrative-map-telangana-with-districts_622214-765.jpg" alt="Telangana" />
+            </div>
+            <div class="state-name">Telangana</div>
+        </div>
+
+        <div class="state-card" data-state="Tripura">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-tripura-map-political-administrative-map-tripura-with-districts_622214-766.jpg" alt="Tripura" />
+            </div>
+            <div class="state-name">Tripura</div>
+        </div>
+
+        <div class="state-card" data-state="Uttarpradesh">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-uttar-pradesh-map-political-administrative-map-uttar-pradesh-with-districts_622214-767.jpg" alt="Uttar Pradesh" />
+            </div>
+            <div class="state-name">Uttar Pradesh</div>
+        </div>
+
+        <div class="state-card" data-state="Uttarakhand">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-uttarakhand-map-political-administrative-map-uttarakhand-with-districts_622214-768.jpg" alt="Uttarakhand" />
+            </div>
+            <div class="state-name">Uttarakhand</div>
+        </div>
+
+        <div class="state-card" data-state="Westbengal">
+            <div class="state-image">
+                <img src="https://img.freepik.com/premium-vector/sky-blue-color-west-bengal-map-political-administrative-map-west-bengal-with-districts_622214-769.jpg" alt="West Bengal" />
+            </div>
+            <div class="state-name">West Bengal</div>
+        </div>
+    </section>
+
+    <section id="places-view">
+        <button class="back-btn" onclick="goBackToStates()">← Back to States</button>
+        <h2 id="state-title"></h2>
+        <div id="places-list"></div>
+    </section>
+
+
+    <section id="detail-view">
+        <button class="back-btn" onclick="goBackToPlaces()">← Back to Attractions</button>
+        <div id="place-detail"></div>
+        <div id="map" style="height: 400px; width: 100%; margin-top: 20px; border-radius: 10px;"></div>
+    </section>
+</main>
+
+<script>
+    // --- Data Model (Attractions) ---
+    const attractions = {
+       AndhraPradesh: [
+          {
+        name: "Tirumala (Tirupati Temple)",
+        image: "https://substackcdn.com/image/fetch/$s_!Hx7x!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F7dbd7dda-143d-456b-862b-5a316345b745_2000x998.jpeg",
+        description: "World-famous temple dedicated to Lord Venkateswara, located on the Tirumala hills.",
+        transport: "Tirupati Airport (15 km), Tirupati Railway Station, frequent buses and cabs to Tirumala.",
+        importance: "One of the richest and most visited Hindu temples globally, known for spiritual significance and grandeur.",
+        mapUrl: "https://www.google.com/maps/place/Tirupati,+Andhra+Pradesh/@13.6278057,79.3441013,12z/data=!3m1!4b1!4m6!3m5!1s0x3a4d4b0f88620427:0xcf4152d1daca0cac!8m2!3d13.6287557!4d79.4191795!16zL20vMDg5bHJj?entry=ttu&g_ep=EgoyMDI1MDkxNy4wIKXMDSoASAFQAw%3D%3D"
+      },
+      {
+        name: "Araku Valley",
+        image: "https://vizagtourism.org.in/images/places-to-visit/header/araku-valley-vizag-tourism-entry-fee-timings-holidays-reviews-header.jpg",
+        description: "Picturesque hill station known for coffee plantations and tribal culture.",
+        transport: "Visakhapatnam Airport (110 km), Araku Railway Station, buses and cabs from Vizag.",
+        importance: "Popular eco-tourism and trekking destination, rich in biodiversity and tribal heritage.",
+
+      },
+      {
+        name: "Borra Caves",
+        image: "https://www.holidify.com/images/compressed/attractions/attr_2071.jpg",
+        description: "Spectacular limestone caves featuring stalactites and stalagmites formations.",
+        transport: "Located 30 km from Araku; accessible via road/train from Visakhapatnam.",
+        importance: "Geological marvel over a million years old, associated with religious beliefs and legends.",
+
+      },
+      {
+        name: "Visakhapatnam (RK Beach)",
+        image: "https://www.deccanchronicle.com/h-upload/2024/03/10/1078986-3.webp",
+        description: "Popular coastal beach area along the Bay of Bengal in Vizag.",
+        transport: "Visakhapatnam Airport (12 km), Vizag Railway Station, local autos and buses available.",
+        importance: "Known for its scenic coastline, vibrant promenade, museums, and seafood.",
+
+      },
+      {
+        name: "Amaravati Stupa",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/Dhyana%20Buddha%20Statue-%20Amaravati-Vijayawada-Andhra%20Pradesh-hero-hs?qlt=82&ts=1726743646729",
+        description: "Ancient Buddhist stupa with intricate carvings from the Satavahana period.",
+        transport: "Vijayawada Airport (35 km), Amaravati Bus Stand nearby, taxis and autos available.",
+        importance: "Important center of Buddhist art and pilgrimage; one of the oldest stupas in India.",
+
+      },
+      {
+        name: "Lepakshi Temple",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSa7XXF75rPQXlBJKwVZOu6azf19ugW7b5GYA&s",
+        description: "Historic 16th-century temple famous for hanging pillar and Vijayanagara art.",
+        transport: "Bengaluru Airport (120 km), Hindupur Railway Station, taxis available.",
+        importance: "Architectural wonder known for murals, Nandi statue, and intricate sculptures.",
+
+      }
+        ],
+        ArunachalPradesh: [
+          {
+        name: "Tawang Monastery",
+        image: "https://media1.thrillophilia.com/filestore/nigyng7w10scygecc4c4b62bmg6h_tawang-monastery-1.jpg",
+        description: "One of the largest Buddhist monasteries in India, located at an altitude of 10,000 ft.",
+        transport: "Nearest airport at Tezpur (Assam), then road to Tawang via Bomdila. Guwahati to Tawang takes approx. 14-16 hrs by car.",
+        importance: "Spiritual and cultural heart of Monpa people and Tibetan Buddhism in India.",
+
+      },
+      {
+        name: "Sela Pass",
+        image: "https://t3.ftcdn.net/jpg/01/92/51/20/360_F_192512056_xjzB874SKCFu86R0eztTBxOSLElsHDa5.jpg",
+        description: "Snow-covered mountain pass that connects Tawang with the rest of Arunachal Pradesh.",
+        transport: "Reach via road from Bomdila or Tawang while crossing from Tezpur or Guwahati.",
+        importance: "Stunning natural beauty with a sacred lake and panoramic views of the Eastern Himalayas.",
+
+      },
+      {
+        name: "Ziro Valley",
+        image: "https://s3.india.com/wp-content/uploads/2024/07/Ziro-Arunachal-Pradesh_-Top-Tips-For-First-Time-Travelers-Revealed.jpg",
+        description: "Lush green valley known for rice fields, pine forests, and Apatani tribal culture.",
+        transport: "Nearest airport at Lilabari (Assam), then drive via Naharlagun to Ziro (around 4-5 hours).",
+        importance: "UNESCO World Heritage tentative site and venue of the famous Ziro Music Festival.",
+
+      },
+      {
+        name: "Namdapha National Park",
+        image: "https://i0.wp.com/kaziranganationalparkassam.in/wp-content/uploads/2018/07/namdapha-national-park.jpg?resize=648%2C322&ssl=1",
+        description: "Easternmost tiger reserve of India, known for dense tropical forests and wildlife.",
+        transport: "Nearest airport and railway: Dibrugarh (Assam), then 160 km road journey to Miao.",
+        importance: "Only national park in India where four big cats (tiger, leopard, snow leopard, clouded leopard) coexist.",
+
+      },
+      {
+        name: "Bomdila Monastery",
+        image: "https://www.shutterstock.com/image-photo/buddhist-monastery-blue-sky-white-600nw-2431983367.jpg",
+        description: "Serene Buddhist monastery offering panoramic views of snow-capped mountains.",
+        transport: "Accessible by road from Tezpur or Guwahati en route to Tawang.",
+        importance: "Cultural and spiritual center for the local Buddhist community; Tibetan architecture.",
+
+      },
+      {
+        name: "Sangti Valley",
+        image: "https://thegypsychiring.com/wp-content/uploads/2022/10/Sangti-Valley-Campsite-Dirang-Arunachal-Pradesh.webp",
+        description: "A hidden gem in West Kameng, known for its pristine beauty and migratory black-necked cranes.",
+        transport: "About 15 km from Dirang, connected by road. Nearest airport is Tezpur (Assam).",
+        importance: "Ideal for peaceful nature retreats, bird watching, and riverside camping.",
+
+      }
+        ],
+        Assam: [
+          {
+            name: "Kaziranga National Park",
+        image: "https://oddessemania.in/wp-content/uploads/2023/09/Kaziranga-1-1290x540.jpg",
+        description: "UNESCO World Heritage site famous for the one-horned rhinoceros and diverse wildlife.",
+        transport: "Nearest airports: Jorhat (96 km), Guwahati (217 km); road and bus services available.",
+        importance: "Home to the largest population of Indian rhinoceroses and a biodiversity hotspot.",
+
+      },
+      {
+        name: "Kamakhya Temple",
+        image: "https://api.blessingsonthenet.com/uploads/microsite/90eddeb9e161f88c39f42bb456612f6e-1699071970007-kamakhya-temple-guwahati.jpg",
+        description: "Ancient Hindu temple dedicated to Goddess Kamakhya, situated on Nilachal Hill in Guwahati.",
+        transport: "5 km from Guwahati Railway Station, 20 km from Guwahati Airport; autos, taxis available.",
+        importance: "One of the oldest Shakti Peethas, and a major center of tantric worship in India.",
+    
+      },
+      {
+        name: "Majuli Island",
+        image: "https://www.kaziranganationalpark-india.com/blog/wp-content/uploads/2023/08/majuli-island.jpeg",
+        description: "World's largest river island, known for its unique culture, monasteries, and festivals.",
+        transport: "Ferry access from Jorhat (Neemati Ghat); nearest airport: Jorhat (14 km from ghat).",
+        importance: "Cultural capital of Assamese neo-Vaishnavism and a serene natural retreat.",
+        
+      },
+      {
+        name: "Sivasagar",
+        image: "https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2023/12/20/31e0cd141e9021dfe5647b5febc27789_1000x1000.jpg",
+        description: "Historic city with monuments from the Ahom dynasty such as Rang Ghar and Talatal Ghar.",
+        transport: "Nearest airport: Jorhat (75 km), Sivasagar railway station connected by major trains.",
+        importance: "Showcases the grandeur and engineering of the 600-year Ahom reign in Assam.",
+       
+      },
+      {
+        name: "Manas National Park",
+        image: "https://luxvactravels.com/wp-content/uploads/elementor/thumbs/4N5D-manas-shillng-ghy-q9x9txht152sjal9vt203cywiwj1jjpri6p675yrcw.jpg",
+        description: "UNESCO-listed national park and biosphere reserve on the Himalayan foothills.",
+        transport: "140 km from Guwahati; nearest railhead: Barpeta Road (20 km).",
+        importance: "Known for tigers, elephants, golden langurs and scenic landscapes.",
+        
+      },
+      {
+        name: "Haflong",
+        image: "https://static.toiimg.com/photo/msid-66346220,width-96,height-65.cms",
+        description: "Assam's only hill station, known for its natural beauty, tribal culture, and lakes.",
+        transport: "Nearest airport: Silchar (100 km); Haflong railway station on Lumding-Silchar route.",
+        importance: "Famous for Haflong Lake, peaceful hills, and traditional Dimasa tribal lifestyle.",
+        
+      }
+        ],
+        Bihar: [
+          {
+            name: "Mahabodhi Temple",
+        image: "https://im.hunt.in/cg/Gaya/City-Guide/Ma.jpg",
+        description: "UNESCO World Heritage Site where Lord Buddha attained enlightenment under the Bodhi tree.",
+        transport: "Gaya Airport (12 km), Gaya Railway Station (16 km), buses and taxis available.",
+        importance: "One of the most sacred sites in Buddhism, attracting pilgrims from all over the world.",
+        
+      },
+      {
+        name: "Nalanda University Ruins",
+        image: "https://media.assettype.com/outlooktraveller%2F2024-01%2Fa9b8f106-495b-407c-a810-e1198a4f537e%2FRuins___Nalanda_University.jpg?rect=0%2C0%2C3840%2C2160",
+        description: "Ancient center of learning dating back to the 5th century CE, now a UNESCO site.",
+        transport: "Patna Airport (90 km), Rajgir Railway Station (12 km), taxis and buses available.",
+        importance: "Symbol of India's glorious academic heritage and global intellectual exchange.",
+        
+      },
+      {
+        name: "Vishnupad Temple",
+        image: "https://avathioutdoors.gumlet.io/travelGuide/dev/bodh-gaya_P7815.jpg",
+        description: "Ancient Hindu temple in Gaya believed to have Lord Vishnu's footprint in stone.",
+        transport: "Located in Gaya city, accessible by road, rail, and air.",
+        importance: "Important pilgrimage site for Hindu pind daan rituals for ancestors.",
+        
+      },
+      {
+        name: "Rajgir",
+        image: "https://www.buddhisttourism.online/assets/images/rajgir-banner4.webp",
+        description: "Historical city associated with Buddha and Mahavira, surrounded by hills and hot springs.",
+        transport: "Rajgir Railway Station (1 km), Patna Airport (100 km), road access via bus/taxi.",
+        importance: "Hosts Vishwa Shanti Stupa, Venuvana, ropeway, and ancient Buddhist/Jain sites.",
+        
+      },
+      {
+        name: "Kesariya Stupa",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Buddhist_Stupa_at_Kesariya_%28wide_angle_view%29_at_Champaran_%28east%29_district_of_Bihar%2C_India_08.jpg",
+        description: "One of the largest Buddhist stupas in the world located in East Champaran.",
+        transport: "Nearest railhead: Motihari (35 km), road transport available from Patna (120 km).",
+        importance: "Built during the Mauryan period, linked to Buddha's last journey.",
+       
+      },
+      {
+        name: "Barabar Caves",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8NJVBcZi-_MZPLdToyrryWcmOUN5ACcKMZw&s",
+        description: "Oldest surviving rock-cut caves in India, dating back to the Mauryan Empire.",
+        transport: "Nearest railway station: Jehanabad (24 km), Patna Airport (50 km), road transport available.",
+        importance: "Carved during Emperor Ashoka's reign, linked to Ajivika sect, with polished granite interiors.",
+       
+      }
+
+        ],
+        Chhattisgarh: [
+          {
+            name: "Chitrakote Falls",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/chitrakote-water-falls-jagdalpur-chhattisgarh-1-attr-hero?qlt=82&ts=1727011277081",
+        description: "The widest waterfall in India, often called the 'Niagara Falls of India', located on the Indravati River.",
+        transport: "Nearest airport: Jagdalpur (40 km), Raipur Airport (285 km); connected via road and bus.",
+        importance: "Major natural attraction with scenic beauty, especially during monsoons.",
+        
+      },
+      {
+        name: "Barnawapara Wildlife Sanctuary",
+        image: "https://www.connectingtraveller.com/images/localtip/1660114014images%20(21).jpeg",
+        description: "Popular wildlife sanctuary known for rich flora and fauna including leopards, wild boars, and deer.",
+        transport: "Nearest city: Mahasamund (45 km), Raipur Airport (100 km); accessible by road.",
+        importance: "Great destination for nature lovers and wildlife photographers.",
+       
+      },
+      {
+        name: "Bhoramdeo Temple",
+        image: "https://www.sahapedia.org/sites/default/files/styles/sp_inline_images/public/inline-images/9_6.jpg?itok=M_XrttHu",
+        description: "11th-century temple dedicated to Lord Shiva, often called the 'Khajuraho of Chhattisgarh' for its erotic carvings.",
+        transport: "Nearest railway station: Kawardha (18 km), Raipur Airport (134 km).",
+        importance: "Showcases stunning Nagara-style temple architecture and historical significance.",
+        
+      },
+      {
+        name: "Kanger Valley National Park",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPNibEGFvVOTiYEYQzfp7KRMA1BD5FfYObNg&s",
+        description: "Dense forest region with unique limestone caves, waterfalls, and biodiversity.",
+        transport: "Near Jagdalpur (27 km), well connected by road. Nearest airport: Jagdalpur.",
+        importance: "Home to rare species like the Bastar Hill Myna and features beautiful stalactite formations in Kutumsar Caves.",
+       
+      },
+      {
+        name: "Tirathgarh Waterfalls",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbD0I2e-eKq7nAwhZpOv_83cfakrotfrikhw&s",
+        description: "Magnificent tiered waterfall located inside the Kanger Valley National Park.",
+        transport: "Near Jagdalpur (35 km); accessible by road from Raipur and Jagdalpur.",
+        importance: "Perfect picnic and photography spot within forest surroundings.",
+        
+      },
+      {
+        name: "Danteshwari Temple",
+        image: "https://temple.yatradham.org/public/Product/temple/temple_oowrMdl3_202409101317060.jpg",
+        description: "Ancient temple dedicated to Goddess Danteshwari, one of the 52 Shakti Peethas.",
+        transport: "Located in Dantewada; nearest airport: Jagdalpur (85 km); road access from Raipur.",
+        importance: "Spiritual center and cultural symbol of tribal Bastar, especially vibrant during Dussehra festival.",
+       
+      }
+        ], 
+        Goa:[
+      {
+        name: "Baga Beach",
+        image: "https://a.travel-assets.com/findyours-php/viewfinder/images/res70/124000/124151-Baga-Beach.jpg",
+        description: "One of Goa's most popular beaches, known for nightlife, water sports, and beach shacks.",
+        transport: "Nearest airport: Dabolim (40 km), Thivim Railway Station (20 km); taxis and local buses available.",
+        importance: "Famous for vibrant tourism scene with parasailing, parties, and sea-view dining.",
+       
+      },
+      {
+        name: "Basilica of Bom Jesus",
+        image: "https://www.mapsofindia.com/ci-moi-images/my-india//basilica-of-bom-jesus-goa.jpg",
+        description: "UNESCO World Heritage Church in Old Goa, holding the mortal remains of St. Francis Xavier.",
+        transport: "Located in Old Goa (10 km from Panaji); accessible by road from airport or railway.",
+        importance: "One of the most revered Christian pilgrimage sites in India and a masterpiece of baroque architecture.",
+       
+      },
+      {
+        name: "Aguada Fort",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/fort-aguada-goa-9-musthead-hero?qlt=82&ts=1742169072756",
+        description: "17th-century Portuguese fort with panoramic views of the Arabian Sea and a lighthouse.",
+        transport: "Located near SinQ Beach; 15 km from Panaji, reachable by road.",
+        importance: "Historical landmark offering insights into Goa's colonial past and defense systems.",
+       
+      },
+      {
+        name: "Dudhsagar Falls",
+        image: "https://lh4.googleusercontent.com/proxy/-kVpsw5rkq10--fs-6sk04uKYD5IFVjGOG26En-x38xETp69AXVlcgcM_dtmYylWEo99xnu56y4jIj4j6JVFvIZkMwTLXocIlilwMcCmAkBonou3emf9QKKSIyTrf0z1j0YY3w",
+        description: "Four-tiered waterfall located on the Goa-Karnataka border, inside Bhagwan Mahavir Wildlife Sanctuary.",
+        transport: "Accessible via jeep from Collem (6 km); nearest railhead: Kulem (8 km).",
+        importance: "One of India's tallest waterfalls, popular for treks, jeep safaris, and monsoon views.",
+      
+      },
+      {
+        name: "Palolem Beach",
+        image: "https://st2.depositphotos.com/3811955/9485/i/450/depositphotos_94855330-stock-photo-india-goa-palolem-beach.jpg",
+        description: "Serene beach in South Goa with palm-fringed shorelines and silent discos.",
+        transport: "Canacona Railway Station (3 km), Dabolim Airport (~67 km), accessible by road.",
+        importance: "Ideal for peaceful vacations, kayaking, dolphin spotting, and yoga retreats.",
+      
+      },
+      {
+        name: "Chapora Fort",
+        image: "https://cdn.thegoavilla.com/static/img/articles/chapora-fort.jpg",
+        description: "Hilltop fort overlooking Vagator Beach, known for scenic views and Bollywood fame.",
+        transport: "Near Vagator Beach (21 km from Panaji); road access from Calangute and Anjuna.",
+        importance: "Popular sunset viewpoint and filming location of 'Dil Chahta Hai'.",
+       
+      }
+        ],
+        Gujarat:[
+      {
+        name: "Statue of Unity",
+        image: "https://th-i.thgim.com/public/news/national/kj8dgx/article30234605.ece/alternates/FREE_1200/09TH-NAT-PATEL-8dec",
+        description: "World’s tallest statue (182 m) dedicated to Sardar Vallabhbhai Patel, located near the Sardar Sarovar Dam.",
+        transport: "Nearest airport: Vadodara (90 km), Ekta Nagar Railway Station nearby; well-connected by road.",
+        importance: "Symbol of national unity and pride; includes museum, valley of flowers, and viewing gallery.",
+      
+      },
+      {
+        name: "Somnath Temple",
+        image: "https://i.pinimg.com/originals/d3/ab/69/d3ab69a13d1babafa373cf2f6e081ba8.jpg",
+        description: "One of the 12 Jyotirlingas of Lord Shiva, located on the Arabian Sea coast in Prabhas Patan.",
+        transport: "Nearest railway station: Veraval (7 km), Diu Airport (85 km); taxis and buses available.",
+        importance: "Ancient pilgrimage site repeatedly rebuilt over centuries; symbol of resilience and faith.",
+      
+      },
+      {
+        name: "Gir National Park",
+        image: "https://i.ytimg.com/vi/sUXXVWwsRK4/maxresdefault.jpg",
+        description: "Only natural habitat of the Asiatic lion, home to diverse wildlife and forest landscape.",
+        transport: "Nearest railway station: Junagadh (55 km), Rajkot Airport (160 km); accessible by road.",
+        importance: "India’s top wildlife destination and a global conservation success story.",
+      
+      },
+      {
+        name: "Rani ki Vav",
+        image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/8e/e5/db/caption.jpg?w=800&h=400&s=1",
+        description: "UNESCO-listed stepwell in Patan with intricate carvings and architectural brilliance.",
+        transport: "Nearest city: Mehsana (50 km), Ahmedabad Airport (125 km); accessible by road/train.",
+        importance: "Marvel of subterranean architecture and cultural expression of 11th-century India.",
+       
+      },
+      {
+        name: "Dwarkadhish Temple",
+        image: "https://www.daiwikhotels.com/wp-content/uploads/2024/07/Dwarkadish-temple-2.jpg",
+        description: "Ancient Hindu temple dedicated to Lord Krishna, situated in the holy city of Dwarka.",
+        transport: "Dwarka Railway Station (1 km), Jamnagar Airport (130 km); buses and taxis available.",
+        importance: "One of the Char Dham pilgrimage sites and a sacred Jyotirlinga temple.",
+       
+      },
+      {
+        name: "Great Rann of Kutch",
+        image: "https://www.tripsavvy.com/thmb/Yh7C0nh6CKbB5BmhRz3il-V8sm8=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/GettyImages-537000923-541774dbe2d44759815fdf0719b04685.jpg",
+        description: "Vast salt desert famous for the annual Rann Utsav and white sand under moonlight.",
+        transport: "Bhuj Airport (85 km), Bhuj Railway Station, buses to Dhordo village (Rann Utsav site).",
+        importance: "Unique cultural landscape celebrating Gujarat’s art, crafts, music, and desert life.",
+       
+      }
+        ],
+
+        Haryana:[
+      {
+        name: "Kurukshetra",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/sheikh-chilli-tomb-kurukshetra-haryana?qlt=82&ts=1742194570754",
+        description: "Historic city believed to be the battlefield of the Mahabharata, featuring many temples and ghats.",
+        transport: "Kurukshetra Railway Station, nearest airport: Chandigarh (90 km); well connected by road.",
+        importance: "Spiritual and historical center with places like Brahma Sarovar and Jyotisar, where Lord Krishna gave the Bhagavad Gita.",
+       
+      },
+      {
+        name: "Sultanpur National Park",
+        image: "https://res.cloudinary.com/roundglass/image/upload/f_auto/ar_16:9,c_fill,w_auto/g_auto,q_auto/v1665038832/rg/collective/media/haryana-sultanpur-painted-stork-nesting-tree-water-SoumenNath-Getty-Images_io6itr.jpg",
+        description: "Popular bird sanctuary near Gurugram, home to migratory and resident bird species.",
+        transport: "Located 15 km from Gurugram, nearest airport: IGI Airport Delhi (35 km).",
+        importance: "Ideal for bird watchers; attracts species like Siberian cranes, greater flamingos, and painted storks.",
+       
+      },
+      {
+        name: "Pinjore Gardens (Yadavindra Gardens)",
+        image: "https://upload.wikimedia.org/wikipedia/commons/0/00/Pinjore_Mughal_Gardens.jpg",
+        description: "Historic Mughal-style terraced garden with palaces, fountains, and open spaces.",
+        transport: "Located on the Chandigarh-Shimla highway; nearest railway: Kalka (5 km), Chandigarh Airport (25 km).",
+        importance: "Scenic heritage spot perfect for picnics, leisure walks, and cultural festivals like Baisakhi Mela.",
+      
+      },
+      {
+        name: "Panipat Battlefield Memorial",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSc_n7mu45-9bSYyu21kIR5WrDR6y--PxX43w&s",
+        description: "Memorial marking the site of three historic battles that shaped Indian history.",
+        transport: "Panipat Railway Station (2 km), connected by road; nearest airport: Delhi (105 km).",
+        importance: "Showcases battle dioramas, weapons, and artifacts from Panipat’s strategic past.",
+   
+      },
+      {
+        name: "Morni Hills",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe4_2REW5sGqSwFjDGpijprIviMvCYk169ew&s",
+        description: "Scenic hill station in the Shivalik range known for lakes, trekking, and bird watching.",
+        transport: "45 km from Chandigarh; nearest airport and railway: Chandigarh.",
+        importance: "Only hill station in Haryana offering a peaceful retreat with natural beauty.",
+  
+      },
+      {
+        name: "Surajkund",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Suraj_Kund_Masonary_064.jpg/1200px-Suraj_Kund_Masonary_064.jpg",
+        description: "Ancient reservoir and venue for the world-famous Surajkund International Crafts Mela.",
+        transport: "Located in Faridabad, 20 km from Delhi; nearest metro and railway station: Badarpur Border / Faridabad.",
+        importance: "Celebrates global handicrafts, art, music, and cuisine every February.",
+ 
+      }
+        ],
+        HimachalPradesh: [
+      {
+        name: "Shimla",
+        image: "https://images.unsplash.com/photo-1597074866923-dc0589150358?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8c2hpbWxhJTIwaW5kaWF8ZW58MHx8MHx8fDA%3D",
+        description: "Capital city of Himachal Pradesh, known for colonial architecture, Mall Road, and pleasant climate.",
+        transport: "Shimla Airport (22 km), Kalka Railway Station (connected by toy train); buses and taxis available.",
+        importance: "Popular hill station from British era, famous for scenic views, The Ridge, and Christ Church.",
+    
+      },
+      {
+        name: "Manali",
+        image: "https://www.holidify.com/images/bgImages/MANALI.jpg",
+        description: "Popular resort town in the Kullu Valley, offering snow sports and Himalayan views.",
+        transport: "Nearest airport: Bhuntar (50 km), connected by road from Delhi, Chandigarh, and Kullu.",
+        importance: "Adventure and honeymoon destination with activities like skiing, paragliding, and trekking.",
+   
+      },
+      {
+        name: "Dharamshala & McLeod Ganj",
+        image: "https://www.holidify.com/images/bgImages/MCLEODGANJ.jpg",
+        description: "Spiritual center and home to the Dalai Lama; surrounded by cedar forests and Tibetan culture.",
+        transport: "Nearest airport: Kangra (15 km), Pathankot Railway Station (90 km); well connected by road.",
+        importance: "Known for monasteries, trekking (Triund), and peaceful mountain ambience.",
+
+      },
+      {
+        name: "Kasauli",
+        image: "https://roadtotaste.com/wp-content/uploads/DSC_8618-1024x684.jpg",
+        description: "Quiet cantonment hill town near Chandigarh with pine forests and colonial charm.",
+        transport: "Chandigarh Airport (65 km), Kalka Railway Station (40 km); taxis and buses available.",
+        importance: "Ideal for a peaceful getaway with attractions like Monkey Point and Gilbert Trail.",
+   
+      },
+      {
+        name: "Spiti Valley",
+        image: "https://www.tripstorz.com/assets/images/ogImage/key-monastery-in-spiti-valley-during-winter.jpg",
+        description: "Cold desert mountain valley with Buddhist monasteries, stunning landscapes, and high-altitude villages.",
+        transport: "Accessible by road from Manali and Shimla (open seasonally); nearest airport: Kullu (250+ km).",
+        importance: "Remote adventure destination, known for Key Monastery, Chandratal Lake, and stargazing.",
+     
+      },
+      {
+        name: "Dalhousie",
+        image: "https://images.unsplash.com/photo-1589702413183-ca141958b7c5?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8ZGFsaG91c2llfGVufDB8fDB8fHww",
+        description: "Colonial-era hill station surrounded by pine forests and snow-capped peaks.",
+        transport: "Nearest railway: Pathankot (80 km), Gaggal Airport (135 km); connected by buses and taxis.",
+        importance: "Scenic beauty and heritage charm, gateway to Khajjiar (Mini Switzerland of India).",
+     
+      }
+        ],
+        Jharkhand: [
+      {
+        name: "Hundru Falls",
+        image: "https://assets.telegraphindia.com/telegraph/17f68c6f-7499-4779-bd6a-fcf1e575d7fa.jpg",
+        description: "One of the highest waterfalls in Jharkhand, formed by the Subarnarekha River.",
+        transport: "Located 45 km from Ranchi; nearest airport and railway station: Ranchi.",
+        importance: "Scenic natural waterfall ideal for picnics, photography, and nature walks.",
+     
+      },
+      {
+        name: "Betla National Park",
+        image: "https://www.prabhatkhabar.com/wp-content/uploads/2024/01/Betla-national-park-Entry-gate.jpg",
+        description: "Dense forest reserve in Palamu district, part of the Palamau Tiger Reserve.",
+        transport: "Nearest town: Daltonganj (25 km), Ranchi Airport (170 km); road access available.",
+        importance: "Known for tigers, elephants, leopards, and historical forts within the jungle.",
+     
+      },
+      {
+        name: "Netarhat",
+        image: "https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2024/01/08/9ffc869f0419cc62a4e18896dc9b388b_1000x1000.jpg",
+        description: "Scenic hill station in the Chotanagpur Plateau, called the 'Queen of Chotanagpur'.",
+        transport: "156 km from Ranchi; accessible by road via Latehar or Daltonganj.",
+        importance: "Famous for sunrise and sunset views, pine forests, and cool climate.",
+   
+      },
+      {
+        name: "Baidhyanath Jyotirlinga Temple (Deoghar)",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUSn8XcfghINWMD1KnkIJcA2ohJwpmzKAcBQ&s",
+        description: "One of the 12 Jyotirlingas dedicated to Lord Shiva, located in Deoghar.",
+        transport: "Nearest railway: Jasidih (7 km), Deoghar Airport (7 km); taxis and autos available.",
+        importance: "Major Hindu pilgrimage site, especially crowded during Shravani Mela.",
+  
+      },
+      {
+        name: "Dassam Falls",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKj5YFPn64ZJV4BUEUoVERH3OlJDmHFQRpZQ&s",
+        description: "Beautiful waterfall located near Taimara village on the Kanchi River.",
+        transport: "40 km from Ranchi on NH-33; taxis and buses available.",
+        importance: "Popular tourist spot known for scenic views and natural beauty.",
+     
+      },
+      {
+        name: "Parasnath Hill",
+        image: "https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2024/01/08/9b09e4f561e8dd2954b42774ecb0bae8_1000x1000.jpg",
+        description: "Highest mountain in Jharkhand and a major Jain pilgrimage site (Shikharji).",
+        transport: "Nearest railway: Parasnath Station; Giridih and Dhanbad also nearby; trek to summit required.",
+        importance: "Sacred site where 20 of 24 Jain Tirthankaras attained Moksha.",
+    
+      }
+        ],
+        Karnataka:[
+      {
+        name: "Mysore Palace",
+        image: "https://plus.unsplash.com/premium_photo-1697730407028-1c602ffb2e81?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8bXlzb3JlJTIwcGFsYWNlfGVufDB8fDB8fHww",
+        description: "One of India's grandest palaces, known for its Indo-Saracenic architecture and royal heritage.",
+        transport: "Located in Mysuru; Mysore Railway Station (2 km), nearest airport: Mysore Airport (12 km), Bengaluru (170 km).",
+        importance: "Official residence of the Wadiyar dynasty; centerpiece of the famous Dasara Festival.",
+   
+      },
+      {
+        name: "Hampi",
+        image: "https://karnatakatourism.org/wp-content/uploads/2020/05/Hampi.jpg",
+        description: "UNESCO World Heritage Site and ancient city of the Vijayanagara Empire, filled with temples and ruins.",
+        transport: "Nearest railway: Hospet Junction (13 km), nearest airport: Hubli (144 km); taxis and buses available.",
+        importance: "Historic marvel with temples, stone chariots, and bazaars amid boulder-strewn landscapes.",
+   
+      },
+      {
+        name: "Coorg (Madikeri)",
+        image: "https://www.explorebees.com/uploads/madikeri%20or%20coorg%20(10).jpg",
+        description: "Scenic hill station known for coffee plantations, misty hills, and waterfalls.",
+        transport: "Nearest railway: Mysore (118 km), nearest airport: Kannur (95 km), Bengaluru (270 km); road access via bus/taxi.",
+        importance: "Popular for its nature, Abbey Falls, Dubare Elephant Camp, and homestays.",
+    
+      },
+      {
+        name: "Jog Falls",
+        image: "https://caleidoscope.in/wp-content/uploads/2021/05/Jog-Falls-near-Shimoga.jpg",
+        description: "Second highest plunge waterfall in India located on the Sharavathi River.",
+        transport: "Nearest town: Sagara (30 km), nearest railway: Talguppa; nearest airport: Hubli (130 km).",
+        importance: "Breathtaking monsoon destination offering scenic views and trekking opportunities.",
+    
+      },
+      {
+        name: "Belur and Halebidu Temples",
+        image: "https://www.gudlu.in/blog/wp-content/uploads/2023/03/1-1.jpg",
+        description: "12th-century Hoysala temples known for detailed stone carvings and Dravidian architecture.",
+        transport: "Located in Hassan district; nearest railway: Hassan (40 km); Bengaluru (220 km) by road.",
+        importance: "Architectural masterpieces and symbols of Hoysala heritage and craftsmanship.",
+
+      },
+      {
+        name: "Gokarna",
+        image: "https://www.vikipandit.com/wp-content/albums/gokarna/Paradise-Beach.jpg",
+        description: "Coastal town known for clean beaches and spiritual ambience, often compared to Goa.",
+        transport: "Gokarna Road Railway Station (10 km), nearest airport: Goa’s Dabolim (140 km); buses and taxis available.",
+        importance: "Popular for Om Beach, Mahabaleshwar Temple, and laid-back beach vibes.",
+  
+      }
+        ],
+        Kerala:[
+      {
+        name: "Alleppey Backwaters",
+        image: "https://www.seawatersports.com/images/places/alleppey-in-kerala.jpg",
+        description: "Scenic network of canals and lagoons where houseboat cruises offer a peaceful experience.",
+        transport: "Alleppey Railway Station (4 km), nearest airport: Cochin International Airport (83 km); taxis and boats available.",
+        importance: "Famous for traditional houseboats, paddy fields, and Kerala’s rural charm.",
+      
+      },
+      {
+        name: "Munnar",
+        image: "https://www.clubmahindra.com/blog/media/section_images/banner1920-827ba76d7063797.webp",
+        description: "Hill station with tea plantations, misty valleys, and pleasant weather year-round.",
+        transport: "Nearest railway: Aluva (110 km), nearest airport: Cochin International Airport (110 km); accessible by road.",
+        importance: "Ideal honeymoon and trekking destination; known for Eravikulam National Park and Neelakurinji flowers.",
+       
+      },
+      {
+        name: "Kochi (Cochin)",
+        image: "https://images.unsplash.com/photo-1605955794720-651b9ae7f5e7?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8a29jaGl8ZW58MHx8MHx8fDA%3D",
+        description: "Historic port city blending colonial heritage, art culture, and backwaters.",
+        transport: "Cochin International Airport, Ernakulam Junction Railway Station; city buses and ferries available.",
+        importance: "Known for Fort Kochi, Chinese fishing nets, Mattancherry Palace, and Biennale art festival.",
+     
+      },
+      {
+        name: "Wayanad",
+        image: "https://images.unsplash.com/photo-1623302485960-d61687113a11?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8d2F5YW5hZHxlbnwwfHwwfHx8MA%3D%3D",
+        description: "Lush green district in the Western Ghats known for wildlife, waterfalls, and trekking.",
+        transport: "Nearest railway: Kozhikode (90 km), nearest airport: Calicut International Airport (100 km); road access available.",
+        importance: "Popular for Edakkal Caves, Banasura Sagar Dam, Pookode Lake, and tribal culture.",
+   
+      },
+      {
+        name: "Thekkady (Periyar Wildlife Sanctuary)",
+        image: "https://keralatourism.travel/images/places-to-visit/headers/periyar-wildlife-sanctuary-thekkady-tourism-entry-fee-timings-holidays-reviews-header.jpg",
+        description: "Wildlife sanctuary surrounding Periyar Lake, known for elephants, boating, and eco-tourism.",
+        transport: "Nearest railway: Kottayam (114 km), nearest airport: Madurai (140 km), Cochin (145 km); road accessible.",
+        importance: "Biodiversity hotspot and ideal for bamboo rafting, nature walks, and jungle safaris.",
+       
+      },
+      {
+        name: "Varkala Beach",
+        image: "https://images.unsplash.com/photo-1610817201767-793a9130ce07?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dmFya2FsYXxlbnwwfHwwfHx8MA%3D%3D",
+        description: "Beautiful beach backed by cliffs with natural springs and serene ocean views.",
+        transport: "Varkala Railway Station (3 km), Trivandrum Airport (50 km); easily accessible by road.",
+        importance: "Spiritual and scenic destination, famous for the 2,000-year-old Janardana Swamy Temple.",
+   
+      }
+        ],
+        MadhyaPradesh:[
+      {
+        name: "Khajuraho Temples",
+        image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Khajuraho_Temple.jpg",
+        description: "UNESCO World Heritage site known for stunning temples with intricate erotic and mythological carvings.",
+        transport: "Khajuraho Airport (5 km), Khajuraho Railway Station (6 km); taxis and buses available.",
+        importance: "Famous for its Nagara-style architecture and artistic expression from the Chandela dynasty.",
+       
+      },
+      {
+        name: "Sanchi Stupa",
+        image: "https://images.travelandleisureasia.com/wp-content/uploads/sites/2/2021/02/22141026/5r4t-12.jpg",
+        description: "Ancient Buddhist stupa built by Emperor Ashoka in the 3rd century BCE.",
+        transport: "Nearest railway: Sanchi (1 km), Bhopal Airport (50 km); buses and taxis from Bhopal.",
+        importance: "UNESCO-listed and one of the oldest stone structures in India, significant to Buddhist heritage.",
+      
+      },
+      {
+        name: "Kanha National Park",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Tiger_Kanha_National_Park.jpg",
+        description: "One of India's premier tiger reserves and inspiration behind Kipling's *Jungle Book*.",
+        transport: "Nearest railhead: Jabalpur (160 km), nearest airport: Jabalpur or Raipur; buses/taxis to park.",
+        importance: "Rich biodiversity, tiger sightings, and lush sal forests make it a wildlife haven.",
+       
+      },
+      {
+        name: "Ujjain (Mahakaleshwar Temple)",
+        image: "https://upload.wikimedia.org/wikipedia/commons/7/75/Mahakaleshwar_Temple%2C_Ujjain.jpg",
+        description: "Ancient city on the Shipra River, home to one of the 12 Jyotirlingas – Mahakaleshwar Temple.",
+        transport: "Ujjain Railway Station (2 km), Indore Airport (55 km); taxis and buses available.",
+        importance: "Major Hindu pilgrimage site and Kumbh Mela location, deeply tied to Shaivism.",
+       
+      },
+      {
+        name: "Bhimbetka Rock Shelters",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/bhimbetka-rock-shelters-bhopal-madhya-pradesh-1-attr-hero?qlt=82&ts=1742167436321",
+        description: "Prehistoric cave art site with over 700 rock shelters depicting ancient life and rituals.",
+        transport: "45 km from Bhopal; nearest railway and airport: Bhopal; taxis and tour buses available.",
+        importance: "UNESCO site showcasing India's Stone Age heritage through art and archaeology.",
+        
+      },
+      {
+        name: "Gwalior Fort",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/15/Gwalior_Fort_front.jpg",
+        description: "Massive hilltop fort with palaces, temples, and incredible views of Gwalior city.",
+        transport: "Gwalior Airport (10 km), Gwalior Railway Station (3 km); autos and taxis widely available.",
+        importance: "Historical stronghold of multiple dynasties, famous for Man Singh Palace and Tansen's tomb nearby.",
+       
+      }
+        ],
+        Maharashtra: [
+      {
+        name: "Gateway of India",
+        image: "https://lp-cms-production.imgix.net/2019-06/bbc886323ff07d295157ea35f423e121-gateway-of-india.jpg",
+        description: "Iconic sea-facing arch-monument in Mumbai built during the British Raj.",
+        transport: "Chhatrapati Shivaji Maharaj Terminus (2 km), Mumbai Airport (25 km); well connected by taxis and local trains.",
+        importance: "Historical landmark and symbolic entry point to colonial India; popular waterfront tourist spot.",
+       
+      },
+      {
+        name: "Ajanta Caves",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/ajanta-caves-chhatrapati-sambhaji-nagar-maharashtra-attr-hero-1?qlt=82&ts=1727010611256",
+        description: "UNESCO World Heritage Site featuring rock-cut Buddhist caves with ancient murals and sculptures.",
+        transport: "Nearest railhead: Jalgaon (60 km), Aurangabad Airport (100 km); taxis and tourist buses available.",
+        importance: "Masterpieces of Buddhist religious art, dating back to 2nd century BCE.",
+       
+      },
+      {
+        name: "Ellora Caves",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/ellora-caves-chhatrapati-sambhaji-nagar-maharashtra-attr-hero-5?qlt=82&ts=1727010646173",
+        description: "Rock-cut cave complex with Hindu, Buddhist, and Jain monuments, including the stunning Kailasa Temple.",
+        transport: "Nearest city: Aurangabad (30 km), Aurangabad Airport and Railway; taxis and buses available.",
+        importance: "Symbol of religious harmony and architectural brilliance from the Rashtrakuta dynasty.",
+       
+      },
+      {
+        name: "Shirdi",
+        image: "https://www.daiwikhotels.com/wp-content/uploads/2024/08/Sai-Baba-Of-Shirdi-Header.jpg",
+        description: "Pilgrimage town famous for the Sai Baba Temple, attracting devotees from across India.",
+        transport: "Shirdi Airport (15 km), Sainagar Shirdi Railway Station; taxis, buses, and autos available.",
+        importance: "Major spiritual destination associated with the revered saint Sai Baba of Shirdi.",
+       
+      },
+      {
+        name: "Lonavala-Khandala",
+        image: "https://oneday.travel/wp-content/uploads/one-day-pune-to-khandala-and-lonavala-tour-package-by-private-cab-header-1568x1045.jpg",
+        description: "Twin hill stations in the Sahyadri range known for waterfalls, valleys, and greenery.",
+        transport: "Nearest railhead: Lonavala Railway Station, Mumbai (83 km), Pune (65 km); accessible by road/train.",
+        importance: "Popular monsoon destination and weekend getaway with caves, dams, and forts.",
+      
+      },
+      {
+        name: "Mahabaleshwar",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/1-pratapgarh-fort-mahabaleshwar-maharashtra-2-city-hero?qlt=82&ts=1726668937680",
+        description: "Charming hill station in the Western Ghats, famous for strawberries and panoramic views.",
+        transport: "Nearest railhead: Wathar (60 km), Pune Airport (120 km); well connected by road.",
+        importance: "Known for scenic viewpoints like Arthur's Seat, boating at Venna Lake, and historic temples.",
+       
+      }
+        ],
+        Manipur: [
+      {
+        name: "Loktak Lake",
+        image: "https://i0.wp.com/travelshoebum.com/wp-content/uploads/2018/08/dsc_46951.jpg?fit=4348%2C2880&ssl=1",
+        description: "The largest freshwater lake in Northeast India, known for its floating phumdis (islands).",
+        transport: "48 km from Imphal; Imphal Airport is the nearest airport with taxis and buses available.",
+        importance: "Ecological wonder and lifeline of Manipur; home to Keibul Lamjao — the only floating national park in the world.",
+       
+      },
+      {
+        name: "Keibul Lamjao National Park",
+        image: "https://travelmynation.in/wp-content/uploads/2020/10/IMG_20201025_150420.jpg",
+        description: "World's only floating national park, located on Loktak Lake.",
+        transport: "53 km from Imphal; nearest airport: Imphal, followed by local transport.",
+        importance: "Habitat of the endangered Sangai deer (brow-antlered deer), the state animal of Manipur.",
+       
+      },
+      {
+        name: "Kangla Fort",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/kangla-fort-imphal-manipur-1-attr-hero?qlt=82&ts=1742165496756",
+        description: "Ancient royal palace and former seat of Manipur's rulers, located in the heart of Imphal.",
+        transport: "Situated in Imphal city; well connected by road and close to Imphal Airport.",
+        importance: "Symbol of Manipur's heritage, showcasing Meitei architecture and historic significance.",
+        
+      },
+      {
+        name: "Ima Keithel (Mother's Market)",
+        image: "https://www.womenonwings.com/wp-content/uploads/2024/04/230411161355-03-body-mothers-market-manipur-india.webp",
+        description: "Asia's largest all-women run market, located in Imphal.",
+        transport: "Located centrally in Imphal city; easily reachable by auto or cab from Imphal Airport.",
+        importance: "Unique cultural and economic hub run entirely by women, selling local crafts, food, and textiles.",
+       
+      },
+      {
+        name: "Shirui Hills",
+        image: "https://travellingslacker.com/wp-content/uploads/2018/04/Ukhrul-Shirui-Hills-3.jpg",
+        description: "Hilly region in Ukhrul district, famous for the rare Shirui Lily which blooms in May–June.",
+        transport: "Around 90 km from Imphal; reachable by road via Ukhrul town.",
+        importance: "Ecologically important for the endangered Shirui Lily and a popular trekking spot.",
+      
+      },
+      {
+        name: "Andro Village",
+        image: "https://northeasttoday.in/wp-content/uploads/2024/09/IMG-20240919-WA0002.jpg",
+        description: "Cultural village showcasing traditional Meitei lifestyle, pottery, and heritage museum.",
+        transport: "Located 25 km from Imphal; accessible by local transport.",
+        importance: "Ethnic tourism hotspot with cultural huts, traditional art, and crafts exhibitions.",
+      
+      }
+        ],
+        Meghalaya:[
+      {
+        name: "Cherrapunji (Sohra)",
+        image: "https://cherrapunjee.com/wp-content/uploads/2019/09/Nohsngithiang_Falls.jpg",
+        description: "One of the wettest places on Earth, known for waterfalls, caves, and scenic valleys.",
+        transport: "58 km from Shillong; nearest airport: Shillong Airport (Umroi), taxis and buses available.",
+        importance: "Famous for Nohkalikai Falls, Mawsmai Caves, and rich rainfall-based ecology.",
+      
+      },
+      {
+        name: "Living Root Bridges (Nongriat)",
+        image: "https://footloosedev.com/wp-content/uploads/2016/01/root-bridge-2-1024x596.jpg",
+        description: "Natural bridges formed by guiding tree roots across rivers, especially the Double Decker Root Bridge.",
+        transport: "Trek from Tyrna Village near Cherrapunji; road access from Shillong.",
+        importance: "Unique example of bioengineering and sustainable tribal practices.",
+      
+      },
+      {
+        name: "Shillong",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/elephant-falls-shillong-meghalaya-hero?qlt=82&ts=1742178199866",
+        description: "The capital city, known as the 'Scotland of the East', with colonial charm and rolling hills.",
+        transport: "Shillong Airport (Umroi - 30 km), Guwahati Airport (125 km); buses and taxis to city.",
+        importance: "Major cultural and musical hub; home to Shillong Peak, Ward's Lake, and Don Bosco Museum.",
+      
+      },
+      {
+        name: "Mawlynnong Village",
+        image: "https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2023/12/19/ad850532a481cb0321a8d50598f7e15c_1000x1000.jpg",
+        description: "Awarded the 'Cleanest Village in Asia', known for eco-tourism and cleanliness.",
+        transport: "90 km from Shillong; nearest airport: Shillong or Guwahati; accessible by road.",
+        importance: "Model village with bamboo dustbins, floral footpaths, and community tourism.",
+     
+      },
+      {
+        name: "Dawki & Umngot River",
+        image: "https://res.cloudinary.com/purnesh/image/upload/w_1080,f_auto/dawki0355.jpg",
+        description: "Crystal-clear river on the India-Bangladesh border, popular for boating.",
+        transport: "82 km from Shillong; taxis and buses available.",
+        importance: "Boating hotspot famous for the transparent water that makes boats appear floating mid-air.",
+      
+      },
+      {
+        name: "Laitlum Canyons",
+        image: "https://static.toiimg.com/photo/msid-102723642,width-96,height-65.cms",
+        description: "A panoramic hilltop viewpoint offering vast vistas of gorges and valleys.",
+        transport: "24 km from Shillong; reachable by road via Smit village.",
+        importance: "Offbeat destination ideal for photography, trekking, and experiencing Meghalaya's natural grandeur.",
+      
+      }
+        ],
+        Mizoram: [
+      {
+        name: "Aizawl",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/DowntownAizawl.png",
+        description: "The capital city of Mizoram, nestled in the hills with vibrant culture and scenic views.",
+        transport: "Lengpui Airport (32 km), well-connected by road to other towns.",
+        importance: "Cultural and administrative hub of Mizoram, known for Solomon's Temple, Durtlang Hills, and local handicrafts.",
+       
+      },
+      {
+        name: "Reiek",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/reiek-mountain-reiek-mizoram-rural-hero?qlt=82&ts=1727162177885",
+        description: "A scenic hill near Aizawl offering panoramic views and traditional Mizo village experience.",
+        transport: "29 km from Aizawl; reachable by taxi or local transport.",
+        importance: "Popular for trekking, Mizoram Anthurium Festival, and insights into tribal heritage.",
+       
+      },
+      {
+        name: "Phawngpui (Blue Mountain National Park)",
+        image: "https://res.cloudinary.com/roundglass/image/upload/f_auto/q_auto/f_auto/c_limit,w_auto:breakpoints_200_2560_100_5:1265/v1665107906/rg/collective/media/mizoram-phawngpui-np-blue-mountain-thlazuang-kham-cliff-habitat-top-dhritiman-mukherjee-1665107906285.jpg",
+        description: "The highest peak in Mizoram, located in a national park rich in flora and fauna.",
+        transport: "Around 230 km from Aizawl; road access via Lawngtlai.",
+        importance: "Trekking destination and biodiversity hotspot with rare orchids, birds, and butterflies.",
+       
+      },
+      {
+        name: "Tam Dil Lake",
+        image: "https://www.incredible-northeastindia.com/images/mizoram-head.jpg",
+        description: "Serene artificial lake surrounded by forests, popular for picnics and boating.",
+        transport: "110 km from Aizawl near Saitual; accessible by road.",
+        importance: "Leisure destination and ideal for nature lovers and bird watchers.",
+       
+      },
+      {
+        name: "Vantawng Falls",
+        image: "https://travelthrivehub.com/wp-content/uploads/2025/04/image-22.png?w=1024",
+        description: "Highest waterfall in Mizoram, cascading down through dense forests.",
+        transport: "137 km from Aizawl near Thenzawl town; taxis and buses available.",
+        importance: "Spectacular natural wonder surrounded by lush greenery and scenic hills.",
+       
+      },
+      {
+        name: "Lunglei",
+        image: "https://cdn1.tripoto.com/media/filter/nl/img/2380291/Image/1699959701_5083011627_0a34a36b93_o_20190206182114.jpg.webp",
+        description: "Second-largest town in Mizoram, known for tranquil beauty and scenic viewpoints.",
+        transport: "170 km south of Aizawl; well-connected by road.",
+        importance: "Popular base for exploring southern Mizoram, with hills, rivers, and churches.",
+       
+      }
+        ],
+        Nagaland:[
+      {
+        name: "Kohima",
+        image: "https://i.cdn.newsbytesapp.com/images/l20120220727165011.jpeg",
+        description: "Capital of Nagaland, known for its historic WWII cemetery and Angami tribal culture.",
+        transport: "Nearest airport: Dimapur (74 km), Kohima connected by road; Dimapur Railway Station is closest.",
+        importance: "Home to the famous Hornbill Festival and the Kohima War Cemetery honoring WWII soldiers.",
+        
+      },
+      {
+        name: "Dimapur",
+        image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/62/13/76/pillars-at-kachari-ruins.jpg?w=1400&h=1400&s=1",
+        description: "The commercial hub of Nagaland and entry point for most travelers.",
+        transport: "Dimapur Airport and Railway Station; well-connected by road to other towns.",
+        importance: "Features include the 13th-century Kachari Ruins, bustling markets, and cultural diversity.",
+       
+      },
+      {
+        name: "Dzukou Valley",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/dzukou-valley-kohima-nagaland-attr-hero-1?qlt=82&ts=1727012411648",
+        description: "Breathtaking valley on the Nagaland-Manipur border, famous for seasonal wildflowers and trekking.",
+        transport: "20 km trek from Viswema (near Kohima); local taxis and guides available.",
+        importance: "Known as the 'Valley of Flowers of the East', offering surreal landscapes and adventure.",
+       
+      },
+      {
+        name: "Mon",
+        image: "https://footloosedev.com/wp-content/uploads/longwa-1024x491.jpg",
+        description: "Remote district known for the Konyak tribe, famous for their tattooed warriors and traditional lifestyle.",
+        transport: "Nearest town with rail/air access: Dibrugarh or Dimapur; road travel required.",
+        importance: "Cultural heartland showcasing headhunting history, Longwa village, and tribal festivals.",
+       
+      },
+      {
+        name: "Mokokchung",
+        image: "https://www.tourmyindia.com/blog//wp-content/uploads/2017/01/mokokchung.jpg",
+        description: "Town known as the cultural and intellectual capital of the Ao Nagas.",
+        transport: "Nearest airport and railhead: Dimapur (190 km); road travel via NH-2.",
+        importance: "Cultural center with heritage villages, handicrafts, and tribal festivals.",
+      
+      },
+      {
+        name: "Khonoma Village",
+        image: "https://tourism.nagaland.gov.in/wp-content/uploads/2022/06/Khonoma-1-960x600-1.jpg",
+        description: "Asia's first green village, near Kohima, known for eco-tourism and conservation practices.",
+        transport: "20 km from Kohima; easily accessible by local taxis.",
+        importance: "Historical Angami warrior village and model for sustainable living and community forest protection.",
+     
+      }
+        ],
+        Odisha:[
+      {
+        name: "Konark Sun Temple",
+        image: "https://upload.wikimedia.org/wikipedia/commons/4/47/Konarka_Temple.jpg",
+        description: "13th-century UNESCO World Heritage site built in the shape of a colossal chariot dedicated to the Sun God.",
+        transport: "Nearest airport: Bhubaneswar (65 km), nearest railhead: Puri (35 km); accessible by road.",
+        importance: "Architectural marvel of Kalinga style with intricate carvings symbolizing time and cosmic rhythm.",
+      
+      },
+      {
+        name: "Jagannath Temple, Puri",
+        image: "https://images.pexels.com/photos/27023262/pexels-photo-27023262/free-photo-of-jagannath-temple-in-puri-in-india.jpeg",
+        description: "One of the Char Dham pilgrimage sites dedicated to Lord Jagannath, famous for the annual Rath Yatra.",
+        transport: "Located in Puri city; nearest airport: Bhubaneswar (60 km), railway station nearby.",
+        importance: "Spiritual center attracting millions; known for its massive chariots and unique rituals.",
+     
+      },
+      {
+        name: "Chilika Lake",
+        image: "https://upload.wikimedia.org/wikipedia/commons/9/94/Birds_eyeview_of_Chilika_Lake.jpg",
+        description: "Asia's largest brackish water lagoon and a paradise for bird watchers and dolphin sightings.",
+        transport: "Nearest city: Puri (50 km), Bhubaneswar (100 km); road access to Satapada and Barkul.",
+        importance: "Wetland of international importance under the Ramsar Convention; rich in migratory birdlife.",
+     
+      },
+      {
+        name: "Lingaraj Temple, Bhubaneswar",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/lingaraj-temple-bhubaneshwar-odisha-2-attr-hero?qlt=82&ts=1742165154990",
+        description: "Ancient Hindu temple dedicated to Lord Shiva and a fine example of Kalinga architecture.",
+        transport: "Located in Bhubaneswar; well-connected by airport, rail, and road.",
+        importance: "Major Shaivite temple drawing devotees year-round; centerpiece of Bhubaneswar's temple heritage.",
+      
+      },
+      {
+        name: "Udayagiri and Khandagiri Caves",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/2-khandagiri-udaigiri-caves-attr-hero?qlt=82&ts=1742184745784",
+        description: "Ancient rock-cut caves dating back to the 2nd century BCE, carved by Jain monks.",
+        transport: "Located in Bhubaneswar (8 km from city center); easily accessible by auto, cab or bus.",
+        importance: "Historic site reflecting Jain influence, royal patronage, and monastic life during ancient Kalinga rule.",
+      
+      },
+      {
+        name: "Simlipal National Park",
+        image: "https://upload.wikimedia.org/wikipedia/commons/b/be/Simlipal_tiger_reserve.jpg",
+        description: "Tiger reserve and biosphere reserve in northern Odisha, rich in wildlife and waterfalls.",
+        transport: "Nearest town: Baripada (20 km); Bhubaneswar (270 km); reachable by road.",
+        importance: "Ecotourism hotspot and home to elephants, tigers, and the stunning Barehipani Falls.",
+       
+      }
+        ],
+        Punjab:[
+      {
+        name: "Golden Temple (Harmandir Sahib), Amritsar",
+        image: "https://plus.unsplash.com/premium_photo-1697730331435-92e07494db43?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8Z29sZGVuJTIwdGVtcGxlfGVufDB8fDB8fHww",
+        description: "The holiest shrine of Sikhism, known for its golden dome and spiritual ambiance.",
+        transport: "Located in Amritsar; Sri Guru Ram Dass Jee International Airport (13 km), Amritsar Railway Station (2 km).",
+        importance: "Major pilgrimage site offering free meals to all (langar) and symbolizing equality and service.",
+    
+      },
+      {
+        name: "Jallianwala Bagh",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/jallianwala-bagh-amritsar-punjab-1-attr-hero?qlt=82&ts=1726662275638",
+        description: "Historic garden and memorial commemorating the 1919 massacre by British troops.",
+        transport: "Walking distance from Golden Temple; easily accessible from Amritsar city center.",
+        importance: "A powerful reminder of India's freedom struggle and colonial oppression.",
+     
+      },
+      {
+        name: "Wagah Border",
+        image: "https://akm-img-a-in.tosshub.com/indiatoday/images/story/202504/the-retreat-ceremony-at-the-attari-wagah-border-started-in-1959-and-has-been-witnessed-by-millions-o-251317193-1x1.jpg?VersionId=hjXAzWeMZDgsi3XkuMNw5jg0taxawRo4",
+        description: "India-Pakistan border crossing near Amritsar, famous for the Beating Retreat Ceremony.",
+        transport: "30 km from Amritsar; local taxis and buses available.",
+        importance: "Patriotic destination known for daily ceremonial parades and flag-lowering ritual.",
+      
+      },
+      {
+        name: "Anandpur Sahib",
+        image: "https://www.thatgoangirl.com/wp-content/uploads/2023/02/things-to-do-in-anandpur-sahib.jpg",
+        description: "One of the five Takhts (seats of authority) in Sikhism, known for its religious significance.",
+        transport: "Nearest railway: Anandpur Sahib Station; Chandigarh Airport (80 km), well-connected by road.",
+        importance: "Birthplace of the Khalsa and home to Hola Mohalla — a vibrant Sikh festival.",
+  
+      },
+      {
+        name: "Sheesh Mahal, Patiala",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/sheesh-mahal-patiala-punjab-1-attr-hero?qlt=82&ts=1742180406649",
+        description: "19th-century palace built by Maharaja Narinder Singh with mirror work and a museum.",
+        transport: "Located in Patiala city; nearest airport: Chandigarh (60 km), Patiala Railway Station nearby.",
+        importance: "Reflects Punjab's royal heritage and houses rare paintings, medals, and artifacts.",
+      
+      },
+      {
+        name: "Punjab Agricultural University Museum, Ludhiana",
+        image: "https://pau.edu/content/userfiles/59_04-09-2024-14-01-28.jpg",
+        description: "Museum showcasing Punjab's rural life, agricultural tools, and traditions.",
+        transport: "Located in Ludhiana; Ludhiana Railway Station (6 km), Sahnewal Airport (13 km).",
+        importance: "Preserves and promotes Punjabi folk culture and rural heritage.",
+       
+      }
+        ],
+        Rajasthan: [
+      {
+        name: "Amber Fort",
+        image: "https://s3.india.com/travel/wp-content/uploads/2014/09/amber-fort.jpg",
+        description: "A beautiful fort with artistic architecture near Jaipur.",
+        transport: "Jaipur Airport (13 km), Jaipur Railway Station (11 km), taxis and buses available.",
+        importance: "UNESCO site representing Rajputana glory with mirror work, gardens, and courtyards.",
+        history: "Built in the 16th century by Raja Man Singh I, the fort showcases a blend of Hindu and Mughal architecture.",
+        bestTimeToVisit: "October to March",
+        entryFee: "₹100 (Indians), ₹550 (Foreigners)",
+        timings: "8:00 AM to 5:30 PM",
+        nearbyAttractions: ["Jaigarh Fort", "Jal Mahal", "Nahargarh Fort"],
+        tips: "Wear comfortable shoes as you'll be walking a lot. Early morning visits are best to avoid crowds.",
+  
+          },
+          {
+        name: "City Palace, Udaipur",
+        image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Udaipur_City_Palace_Panorama.jpg",
+        description: "Palatial complex on the banks of Lake Pichola, combining Rajasthani and Mughal design.",
+        transport: "Udaipur Airport (24 km), Udaipur Railway Station (4 km); autos and taxis easily available.",
+        importance: "Features museums, courtyards, and stunning lake views; former royal residence of Mewar rulers.",
+      
+      },
+      {
+        name: "Jaisalmer Fort",
+        image: "https://img.hexahome.in/media/blogs/hexahome-blogs/jaisalmer-fort/hero-section.webp",
+        description: "Golden sandstone fort also known as Sonar Quila, still inhabited by local families.",
+        transport: "Jaisalmer Railway Station (2 km), nearest airport: Jaisalmer or Jodhpur; autos and taxis available.",
+        importance: "UNESCO site and one of the few 'living forts' with shops, homes, and temples inside.",
+      
+      },
+      {
+        name: "Mehrangarh Fort, Jodhpur",
+        image: "https://i0.wp.com/www.jaipurcitycab.in/blog/wp-content/uploads/2022/12/Mehrangarh-Fort-of-Jodhpur.jpg?fit=1200%2C675&ssl=1",
+        description: "One of the largest forts in India, perched atop a rocky hill overlooking the Blue City.",
+        transport: "Jodhpur Airport (8 km), Jodhpur Railway Station (5 km); taxis and rickshaws widely available.",
+        importance: "Features expansive courtyards, museums, cannons, and panoramic views of Jodhpur.",
+       
+      },
+      {
+        name: "Ranthambore National Park",
+        image: "https://ranthambhorenationalpark.in/images/PageImages/Ranthambore_Jungle_Safari.jpg",
+        description: "Wildlife sanctuary known for Bengal tigers, ancient ruins, and jungle safaris.",
+        transport: "Nearest railway: Sawai Madhopur (11 km), Jaipur Airport (160 km); taxis and safari vehicles available.",
+        importance: "One of India's best tiger reserves; ideal for wildlife photography and nature tourism.",
+      
+      },
+      {
+        name: "Pushkar",
+        image: "https://www.ghumindiaghum.com/blog/wp-content/uploads/2023/02/pushkar-tourism-rajasthan-1.jpg",
+        description: "Holy town famous for the Brahma Temple and Pushkar Lake, and its annual camel fair.",
+        transport: "Nearest railway: Ajmer (15 km), Jaipur Airport (150 km); accessible by road.",
+        importance: "Spiritual destination and cultural hotspot featuring one of the few Brahma temples in the world.",
+ 
+      }
+        ],
+        Sikkim: [
+      {
+        name: "Gangtok",
+        image: "https://www.atithitourandtravel.com/wp-content/uploads/2018/07/Gangtok.jpg",
+        description: "The capital city of Sikkim, known for monasteries, markets, and mountain views.",
+        transport: "Nearest airport: Pakyong Airport (31 km), Bagdogra Airport (124 km); nearest railway: New Jalpaiguri (NJP).",
+        importance: "Gateway to eastern Himalayas, offering a blend of culture, adventure, and modern urban life.",
+      
+      },
+      {
+        name: "Tsomgo Lake",
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/87/Tsomgo_Lake_Sikkim.jpg",
+        description: "Glacial lake located at an altitude of 3,753 meters, surrounded by snow-clad mountains.",
+        transport: "38 km from Gangtok; permits required for tourists; taxis available from the city.",
+        importance: "Sacred lake for locals; changes color with seasons and often frozen in winter.",
+    
+      },
+      {
+        name: "Nathula Pass",
+        image: "https://media1.thrillophilia.com/filestore/wmv35tgt1clsyhq1i1eib7jywd76_shutterstock_1040258842.jpg",
+        description: "High-altitude mountain pass on the Indo-China border, part of the ancient Silk Route.",
+        transport: "56 km from Gangtok; Indian nationals need permits; accessible by road via guided tours.",
+        importance: "Strategic and historic location offering snow views and Indo-China trade history insights.",
+   
+      },
+      {
+        name: "Yumthang Valley",
+        image: "https://travellingslacker.com/wp-content/uploads/2019/03/Sikkim-26.jpg",
+        description: "Beautiful valley in North Sikkim, known as the 'Valley of Flowers'.",
+        transport: "125 km from Gangtok; requires permit and overnight stay in Lachung.",
+        importance: "Famous for alpine meadows, hot springs, and rhododendron blooms in spring.",
+       
+      },
+      {
+        name: "Pelling",
+        image: "https://www.trekkinginsikkims.com/ServerImage/a8a3f238-4431-46bc-82f5-a9c3a114e834.jpg",
+        description: "Scenic town in West Sikkim known for views of Kanchenjunga and historical sites.",
+        transport: "130 km from Gangtok; nearest railhead: NJP; nearest airport: Pakyong or Bagdogra.",
+        importance: "Home to Pemayangtse Monastery, Rabdentse Ruins, and the Sky Walk – India's highest footbridge.",
+        
+      },
+      {
+        name: "Ravangla (Buddha Park)",
+        image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjDnxhmFe3VErHAC1_KE8cFN13ca1fQM4bNvLr6-ppzq8PL-UuG5odhHkZHOWx3hi1isVV-kq5-YusByAqWU5a6nKrCqae9yONt7MWSxFZ7_O-saIclj8-B4ruPVZWvG_VX1L5EKko0enzo/w1200-h630-p-k-no-nu/1.jpg",
+        description: "Hill town with panoramic views and a towering Buddha statue.",
+        transport: "70 km from Gangtok; taxis and shared vehicles available.",
+        importance: "Buddha Park houses a 130-foot statue of Lord Buddha and is part of the Himalayan Buddhist Circuit.",
+       
+      }
+        ],
+        Tamilnadu:[
+      {
+        name: "Meenakshi Amman Temple, Madurai",
+        image: "https://www.abhibus.com/blog/wp-content/uploads/2023/04/Madurai-Meenakshi-Temple-History-Timings-How-to-Reach.jpg",
+        description: "Historic Hindu temple dedicated to Goddess Meenakshi and Lord Sundareswarar.",
+        transport: "Madurai Airport (12 km), Madurai Railway Station (2 km); well-connected by buses and autos.",
+        importance: "Masterpiece of Dravidian architecture and a major center of Tamil culture and spirituality.",
+       
+      },
+      {
+        name: "Brihadeeswarar Temple, Thanjavur",
+        image: "https://www.mahabalipuram.org/wp-content/uploads/2022/09/Side_profile_Brihadeeswara-scaled.jpeg",
+        description: "UNESCO World Heritage Site built by Raja Raja Chola I in the 11th century.",
+        transport: "Thanjavur Railway Station (1.5 km), Trichy Airport (60 km); taxis and autos available.",
+        importance: "Marvel of Chola architecture with a massive Shiva lingam and world's tallest temple tower.",
+      
+      },
+      {
+        name: "Rameswaram",
+        image: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Ramanathaswamy_Temple_Rameswaram.jpg",
+        description: "Holy island town known for Ramanathaswamy Temple and connection to the Ramayana.",
+        transport: "Rameswaram Railway Station, nearest airport: Madurai (170 km); road bridge connects to mainland.",
+        importance: "One of the Char Dham pilgrimage sites, with sacred wells and sea baths.",
+       
+      },
+      {
+        name: "Kanyakumari",
+        image: "https://media-cdn.tripadvisor.com/media/photo-c/1280x250/0d/bb/cf/09/thiruvalluvar-statue.jpg",
+        description: "Southernmost tip of India where the Arabian Sea, Bay of Bengal, and Indian Ocean meet.",
+        transport: "Kanyakumari Railway Station; nearest airport: Trivandrum (90 km); buses and taxis available.",
+        importance: "Famous for sunrise/sunset views, Vivekananda Rock Memorial, and the Thiruvalluvar Statue.",
+     
+      },
+      {
+        name: "Mahabalipuram",
+        image: "https://www.mahabalipuram.org/wp-content/uploads/2023/05/07577cc1e3ad69d8c7f6af153dbc3665.webp",
+        description: "UNESCO World Heritage Site of ancient rock-cut temples and monuments along the Coromandel Coast.",
+        transport: "58 km from Chennai; reachable by road, taxis, or buses.",
+        importance: "Famous for Shore Temple, Arjuna's Penance, and the Five Rathas — examples of Pallava art.",
+       
+      },
+      {
+        name: "Ooty (Udhagamandalam)",
+        image: "https://journeytoexplore.com/wp-content/uploads/2018/11/ooty.jpg",
+        description: "Popular hill station in the Nilgiris, also known as the 'Queen of Hill Stations'.",
+        transport: "Nearest railhead: Mettupalayam (47 km), Coimbatore Airport (85 km); toy train and road options available.",
+        importance: "Famous for its botanical gardens, tea estates, scenic lakes, and colonial charm.",
+    
+      }
+        ],
+        Telangana:[
+      {
+        name: "Charminar, Hyderabad",
+        image: "https://images.pexels.com/photos/11321242/pexels-photo-11321242.jpeg",
+        description: "Iconic 16th-century monument with four minarets, located in the heart of Hyderabad.",
+        transport: "Rajiv Gandhi International Airport (20 km), Nampally Railway Station (5 km); autos and buses available.",
+        importance: "Symbol of Hyderabad; a blend of Indo-Islamic architecture and bustling local bazaars like Laad Bazaar.",
+       
+      },
+      {
+        name: "Golconda Fort",
+        image: "https://images.pexels.com/photos/29221920/pexels-photo-29221920.jpeg",
+        description: "Historic fort known for its acoustics, palaces, and engineering marvels.",
+        transport: "Located 11 km from Hyderabad city center; accessible by road, autos, and cabs.",
+        importance: "Once a center of diamond trade; famous for the Koh-i-Noor origin and panoramic city views.",
+     
+      },
+      {
+        name: "Ramoji Film City",
+        image: "https://images.pexels.com/photos/20380691/pexels-photo-20380691.jpeg",
+        description: "World's largest integrated film city and theme park spread over 2000 acres.",
+        transport: "Located 30 km from Hyderabad; well-connected by road with tourist buses and cabs.",
+        importance: "Popular film shooting location and entertainment hub with sets, rides, and live shows.",
+      
+      },
+      {
+        name: "Thousand Pillar Temple, Warangal",
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/86/Thousand_pillar_temple_warangal_by_ram_prasad_nalacheruvu.jpg",
+        description: "Ancient temple built by the Kakatiya dynasty, dedicated to Shiva, Vishnu, and Surya.",
+        transport: "Warangal Railway Station (3 km), 150 km from Hyderabad; accessible by road.",
+        importance: "Masterpiece of Kakatiya architecture known for intricately carved pillars and rock-cut structures.",
+   
+      },
+      {
+        name: "Bhadrakali Temple, Warangal",
+        image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Bhadrakali_Temple%2C_Warangal.jpg",
+        description: "Historic temple of Goddess Bhadrakali set on a hilltop overlooking a lake.",
+        transport: "Located 5 km from Warangal city center; well-connected by road.",
+        importance: "Spiritual site with serene surroundings; major center of Shakti worship in Telangana.",
+   
+      },
+      {
+        name: "Kuntala Waterfalls",
+        image: "https://hubnetwork.in/wp-content/uploads/2021/06/pochera-waterfalls.jpg",
+        description: "Highest waterfall in Telangana, cascading from 45 meters in the Sahyadri hills.",
+        transport: "260 km from Hyderabad, 35 km from Nirmal; nearest railhead: Adilabad.",
+        importance: "Picturesque destination for nature lovers and monsoon travelers.",
+      
+      }
+        ],
+        Tripura:[
+      {
+        name: "Ujjayanta Palace, Agartala",
+        image: "https://upload.wikimedia.org/wikipedia/commons/c/c8/Ujjayanta_palace_Tripura_State_Museum_Agartala_India.jpg",
+        description: "A majestic royal palace built in the early 20th century, now serving as a state museum.",
+        transport: "Located in Agartala city; nearest airport: Maharaja Bir Bikram Airport (8 km); railway station nearby.",
+        importance: "Showcases Tripura's royal heritage, culture, art, and tribal life under one roof.",
+      
+      },
+      {
+        name: "Neermahal",
+        image: "https://tripuratourism.gov.in/images/tour/1661759345/80.jpg",
+        description: "A beautiful water palace built in the middle of Rudrasagar Lake by the Tripura kings.",
+        transport: "55 km from Agartala; nearest railhead: Melaghar; accessible by boat and road.",
+        importance: "One of the few lake palaces in India, blending Hindu and Mughal architectural styles.",
+     
+      },
+      {
+        name: "Unakoti",
+        image: "https://www.getawaygo.com/Images/AboutMain/unakotihill_about.jpg",
+        description: "An ancient Shaivite pilgrimage site with gigantic rock-cut carvings dating back to the 7th–9th century.",
+        transport: "178 km from Agartala; nearest railhead: Kumarghat (20 km); accessible by road.",
+        importance: "Known as the 'Angkor Wat of the Northeast'; mysterious site with thousands of bas-reliefs and sculptures.",
+   
+      },
+      {
+        name: "Tripura Sundari Temple, Udaipur",
+        image: "https://travelsetu.com/apps/uploads/new_destinations_photos/destination/2024/01/18/64ba78f7d41eb74719f8336b56aa76ed_1000x1000.jpg",
+        description: "One of the 51 Shakti Peethas, dedicated to Goddess Tripura Sundari.",
+        transport: "55 km from Agartala in Udaipur; well-connected by road.",
+        importance: "Important Hindu pilgrimage site, especially during Diwali and local festivals.",
+      
+      },
+      {
+        name: "Sepahijala Wildlife Sanctuary",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/sepahijala-wildlife-sanctuary-agartala-tripura-2-musthead-hero?qlt=82&ts=1726651007716",
+        description: "Large sanctuary housing clouded leopards, birds, and primates along with a botanical garden and lake.",
+        transport: "25 km from Agartala; accessible via road and local transport.",
+        importance: "Popular for eco-tourism, boating, zoo visit, and bird watching.",
+     
+      },
+      {
+        name: "Jampui Hills",
+        image: "https://www.adotrip.com/public/images/city/master_images/5e3d270e8cd9f-Jampui_Hills_Attractions.jpg",
+        description: "Highest hill range in Tripura offering panoramic views and orange orchards.",
+        transport: "200 km from Agartala; nearest rail station: Dharmanagar; road travel required.",
+        importance: "Known for its scenic beauty, trekking trails, sunrise/sunset views, and Orange Festival.",
+       
+      }
+        ],
+        Uttarpradesh:[
+      {
+        name: "Taj Mahal, Agra",
+        image: "https://images.unsplash.com/photo-1564507592333-c60657eea523?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dGFqJTIwbWFoYWx8ZW58MHx8MHx8fDA%3D",
+        description: "UNESCO World Heritage Site and one of the Seven Wonders of the World, built by Shah Jahan in memory of Mumtaz Mahal.",
+        transport: "Agra Airport (7 km), Agra Cantt Railway Station (6 km); taxis and buses available.",
+        importance: "Icon of love and India's most visited monument, known for its stunning Mughal architecture and white marble beauty.",
+      
+      },
+      {
+        name: "Varanasi (Kashi)",
+        image: "https://images.unsplash.com/photo-1561361058-c24cecae35ca?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8dmFyYW5hc2l8ZW58MHx8MHx8fDA%3D",
+        description: "One of the world's oldest living cities and a major Hindu pilgrimage center on the banks of the Ganges.",
+        transport: "Lal Bahadur Shastri Airport (26 km), Varanasi Junction Railway Station (2 km); rickshaws and boats available.",
+        importance: "Spiritual heart of India; famous for ghats, evening Ganga Aarti, and ancient temples like Kashi Vishwanath.",
+       
+      },
+      {
+        name: "Fatehpur Sikri",
+        image: "https://cdn.pixabay.com/photo/2018/01/19/17/20/india-3092868_1280.jpg",
+        description: "Abandoned Mughal capital built by Emperor Akbar, known for its red sandstone buildings and Buland Darwaza.",
+        transport: "36 km from Agra; accessible by road or rail.",
+        importance: "UNESCO site reflecting Indo-Islamic architecture and rich Mughal history.",
+
+      },
+      {
+        name: "Ayodhya",
+        image: "https://images.unsplash.com/photo-1706169599121-4182eb12fbef?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YXlvZGh5YXxlbnwwfHwwfHx8MA%3D%3D",
+        description: "Ancient city and birthplace of Lord Rama, a major religious site for Hindus.",
+        transport: "Ayodhya Railway Station; nearest airport: Ayodhya Airport (opened in 2024).",
+        importance: "Home to the newly built Shri Ram Mandir and a center of Ramayana-era heritage and faith.",
+     
+      },
+      {
+        name: "Sarnath",
+        image: "https://images.unsplash.com/photo-1652288156243-a7505dcaa0ec?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c2FybmF0aHxlbnwwfHwwfHx8MA%3D%3D",
+        description: "Buddhist pilgrimage site where Lord Buddha delivered his first sermon after enlightenment.",
+        transport: "10 km from Varanasi; easily accessible by road and local transport.",
+        importance: "Houses Dhamek Stupa, Ashoka Pillar, and several Buddhist monasteries and temples.",
+ 
+      },
+      {
+        name: "Jhansi Fort",
+        image: "https://www.travelure.in/wp-content/uploads/2022/10/Jhansi-Fort-Header-1.jpg",
+        description: "Historical fort associated with Rani Lakshmi Bai's brave resistance during the 1857 rebellion.",
+        transport: "Jhansi Railway Station (3 km), Gwalior Airport (100 km); taxis and autos available.",
+        importance: "Symbol of India's struggle for independence; offers panoramic city views and museum.",
+
+      }
+        ],
+        Uttarakhand:[
+      {
+        name: "Haridwar",
+        image: "https://s7ap1.scene7.com/is/image/incredibleindia/ganga-ghat-haridwar1-attr-hero?qlt=82&ts=1726645870499",
+        description: "One of the seven holiest places in Hinduism, situated on the banks of the Ganges River.",
+        transport: "Nearest airport: Dehradun Jolly Grant Airport (37 km), Haridwar Railway Station in city center.",
+        importance: "Famous for Ganga Aarti at Har Ki Pauri and Kumbh Mela; spiritual gateway to the Char Dham.",
+    
+      },
+      {
+        name: "Rishikesh",
+        image: "https://cdn.pixabay.com/photo/2022/10/05/07/11/temple-7499927_1280.jpg",
+        description: "Yoga capital of the world and hub for adventure sports and ashram stays.",
+        transport: "Nearest airport: Dehradun (21 km), nearest railway station: Haridwar (25 km); well connected by road.",
+        importance: "Famous for spiritual retreats, Ganga river rafting, Laxman Jhula, and Beatles Ashram.",
+      
+      },
+      {
+        name: "Nainital",
+        image: "https://images.unsplash.com/photo-1610715936287-6c2ad208cdbf?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bmFpbml0YWwlMjBsYWtlfGVufDB8fDB8fHww",
+        description: "Charming hill station centered around the scenic Naini Lake in the Kumaon region.",
+        transport: "Nearest railhead: Kathgodam (34 km); road access from Delhi and Dehradun.",
+        importance: "Popular for boating, cable car rides, Naina Devi Temple, and colonial-era charm.",
+      
+      },
+      {
+        name: "Mussoorie",
+        image: "https://kanatalheights.com/wp-content/uploads/2021/03/mussorroe.jpg",
+        description: "'Queen of the Hills', a picturesque hill station near Dehradun offering colonial vibes and mountain views.",
+        transport: "Nearest airport: Dehradun (54 km), Dehradun Railway Station (34 km); taxis and buses available.",
+        importance: "Famous for Kempty Falls, Mall Road, Gun Hill, and as a summer getaway destination.",
+
+      },
+      {
+        name: "Kedarnath",
+        image: "https://wallpapers.com/images/featured/kedarnath-4k-9pd6c84fjldyenjg.jpg",
+        description: "Sacred Hindu temple dedicated to Lord Shiva, part of the Char Dham Yatra.",
+        transport: "Helipad access from Dehradun or trek 16 km from Gaurikund; nearest railway: Rishikesh.",
+        importance: "Spiritual epicenter set in the Himalayas; open seasonally during summer months only.",
+   
+      },
+      {
+        name: "Valley of Flowers National Park",
+        image: "https://upload.wikimedia.org/wikipedia/commons/2/21/%28A%29_Valley_of_flowers%2C_Garhwal_Uttarakhand_India.jpg",
+        description: "UNESCO World Heritage Site famed for alpine flora, glacial rivers, and breathtaking scenery.",
+        transport: "Nearest town: Joshimath (20 km); trekking from Govindghat after a road journey from Haridwar or Rishikesh.",
+        importance: "Biodiversity hotspot known for seasonal blooms, rare herbs, and Himalayan wildlife.",
+   
+      }
+        ],
+        Westbengal:[
+      {
+        name: "Victoria Memorial, Kolkata",
+        image: "https://upload.wikimedia.org/wikipedia/commons/7/72/Victoria_Memorial_situated_in_Kolkata.jpg",
+        description: "Iconic white marble monument built in memory of Queen Victoria, now a museum and art gallery.",
+        transport: "Located in central Kolkata; Netaji Subhas Chandra Bose Airport (20 km), nearby metro and bus stations.",
+        importance: "Symbol of colonial architecture and home to paintings, sculptures, and British-era relics.",
+      
+      },
+      {
+        name: "Sundarbans National Park",
+        image: "https://upload.wikimedia.org/wikipedia/commons/9/92/LAUNCH_SAFARI_IN_SUNDARBON.jpg",
+        description: "World's largest mangrove forest and a UNESCO World Heritage Site, home to the Royal Bengal Tiger.",
+        transport: "110 km from Kolkata; accessible via road to Godkhali, then boat to park area.",
+        importance: "Biodiversity hotspot with estuarine wildlife, unique ecosystem, and critical tiger habitat.",
+       
+      },
+      {
+        name: "Darjeeling",
+        image: "https://images.unsplash.com/photo-1622308644420-b20142dc993c?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZGFyamVlbGluZ3xlbnwwfHwwfHx8MA%3D%3D",
+        description: "Scenic hill station in the Himalayas, famous for tea plantations and the Toy Train.",
+        transport: "Nearest railhead: New Jalpaiguri (NJP), nearest airport: Bagdogra (70 km); Darjeeling Himalayan Railway connects.",
+        importance: "Known for panoramic views of Kanchenjunga, colonial charm, and UNESCO Toy Train experience.",
+      
+      },
+      {
+        name: "Kalimpong",
+        image: "https://cdn.insidedarjeeling.com/uploads/2023/05/Lava-Kalimpong.webp",
+        description: "Quiet Himalayan town with monasteries, flower nurseries, and colonial-era schools.",
+        transport: "Nearest airport: Bagdogra (80 km), NJP Railway Station (75 km); taxis and buses available.",
+        importance: "Less crowded alternative to Darjeeling, popular for scenic walks, Buddhist culture, and nature tourism.",
+    
+      },
+      {
+        name: "Dakshineswar Kali Temple",
+        image: "https://meghasen.in/wp-content/uploads/2023/09/Dakshineswar_Temple1.jpg",
+        description: "Famous Hindu temple dedicated to Goddess Kali on the banks of the Hooghly River.",
+        transport: "12 km from Kolkata city center; accessible by metro, rail, road, and ferry.",
+        importance: "Spiritual site linked to saint Ramakrishna Paramahamsa; key pilgrimage and cultural landmark.",
+     
+      },
+      {
+        name: "Shantiniketan",
+        image: "https://assets.cntraveller.in/photos/60ba10c88c5b530e12127247/16:9/w_1920,h_1080,c_limit/Shantiniketan.jpg",
+        description: "Cultural and educational hub founded by Rabindranath Tagore, home to Visva-Bharati University.",
+        transport: "160 km from Kolkata; nearest railhead: Bolpur-Shantiniketan.",
+        importance: "Famous for art, literature, Tagore's legacy, and events like Poush Mela and Basanta Utsav.",
+     
+      }
+        ]
+    };
+    
+    // Global variable to store current view state for back button functionality
+    let currentState = '';
+    let currentPlaceName = ''; 
+
+    // --- Navigation Functions ---
+
+    function goBackToStates() {
+        document.getElementById("state-gallery").style.display = "grid";
+        document.getElementById("places-view").style.display = "none";
+        document.getElementById("detail-view").style.display = "none";
+        currentState = '';
+        document.getElementById("search-bar").value = ''; // Clear search bar
+    }
+
+    function goBackToPlaces() {
+        document.getElementById("state-gallery").style.display = "none";
+        document.getElementById("places-view").style.display = "block";
+        document.getElementById("detail-view").style.display = "none";
+        // Re-display the list for the current state
+        if (currentState) {
+            showPlaces(currentState);
+        } else {
+             // Fallback if currentState is somehow lost (e.g., direct deep link)
+            goBackToStates();
+        }
+    }
+
+    // --- Core Display Functions ---
+
+    function showPlaces(state) {
+        currentState = state; // Store the state for back navigation
+        document.getElementById("state-title").textContent = state.replace(/([A-Z])/g, ' $1').trim(); // Format name: AndhraPradesh -> Andhra Pradesh
+
+        const placesList = document.getElementById("places-list");
+        placesList.innerHTML = '';
+        const stateAttractions = attractions[state];
+
+        if (stateAttractions) {
+            stateAttractions.forEach((place, index) => {
+                const placeDiv = document.createElement("div");
+                placeDiv.className = "place";
+                placeDiv.innerHTML = `
+                    <img src="${place.image}" alt="${place.name}" loading="lazy">
+                    <div class="place-info">
+                        <h3>${place.name}</h3>
+                        <p>${place.description}</p>
+                    </div>
+                `;
+                // Pass index and state to the detail function
+                placeDiv.onclick = () => showPlaceDetail(state, index);
+                placesList.appendChild(placeDiv);
+            });
+        } else {
+            placesList.innerHTML = "<p>No attractions listed for this state yet.</p>";
+        }
+
+        document.getElementById("state-gallery").style.display = "none";
+        document.getElementById("places-view").style.display = "block";
+        document.getElementById("detail-view").style.display = "none";
+    }
+
+    function showPlaceDetail(state, index) {
+        currentState = state; // Keep state in case we came from states view
+        const place = attractions[state][index];
+        currentPlaceName = place.name; // Store the current place name
+
+        const detailDiv = document.getElementById("place-detail");
+        detailDiv.innerHTML = `
+            <h2>${place.name}</h2>
+            <img src="${place.image}" alt="${place.name}">
+            <p>${place.description}</p>
+            
+            <div class="detail-info-grid">
+                <p><strong>State:</strong> ${state.replace(/([A-Z])/g, ' $1').trim()}</p>
+                <p><strong>Importance:</strong> ${place.importance}</p>
+                <p><strong>Transport:</strong> ${place.transport}</p>
+            </div>
+            
+            <button onclick="openGoogleMaps('${place.name}', '${state}')">
+                Open in Google Maps
+            </button>
+        `;
+
+        document.getElementById("places-view").style.display = "none";
+        document.getElementById("detail-view").style.display = "block";
+    }
+
+    // Corrected function to open the map link using a standard Google Maps URL
+    function openGoogleMaps(placeName, state) {
+        // Construct a safe and universal Google Maps search URL
+        const mapQuery = encodeURIComponent(`${placeName}, ${state}, India`);
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+        
+        // Open the URL in a new tab
+        window.open(mapUrl, '_blank');
+    }
+    
+    // --- Search Functionality ---
+    
+    function searchPlaces() {
+        const query = document.getElementById("search-bar").value.toLowerCase();
+        const searchResults = [];
+
+        if (query.length < 2) {
+            // Reset to state gallery if search is cleared while on a search results list
+             if (document.getElementById("places-view").style.display === "block" && document.getElementById("state-title").textContent.includes("Search Results")) {
+                goBackToStates();
+            }
+            return;
+        }
+
+        for (const state in attractions) {
+            attractions[state].forEach((place, index) => {
+                if (place.name.toLowerCase().includes(query) || place.description.toLowerCase().includes(query)) {
+                    searchResults.push({ state: state, place: place, index: index });
+                }
+            });
+        }
+
+        const placesList = document.getElementById("places-list");
+        placesList.innerHTML = '';
+        document.getElementById("state-title").textContent = `Search Results for "${query}"`;
+
+        if (searchResults.length > 0) {
+            searchResults.forEach(result => {
+                const placeDiv = document.createElement("div");
+                placeDiv.className = "place";
+                placeDiv.innerHTML = `
+                    <img src="${result.place.image}" alt="${result.place.name}" loading="lazy">
+                    <div class="place-info">
+                        <h3>${result.place.name}</h3>
+                        <p><strong>State:</strong> ${result.state.replace(/([A-Z])/g, ' $1').trim()}</p>
+                        <p>${result.place.description}</p>
+                    </div>
+                `;
+                // Pass original state and index to showPlaceDetail
+                placeDiv.onclick = () => showPlaceDetail(result.state, result.index);
+                placesList.appendChild(placeDiv);
+            });
+            document.getElementById("state-gallery").style.display = "none";
+            document.getElementById("places-view").style.display = "block";
+        } else {
+            placesList.innerHTML = `<p>No places found matching your search for "${query}".</p>`;
+            document.getElementById("state-gallery").style.display = "none";
+            document.getElementById("places-view").style.display = "block";
+        }
+        document.getElementById("detail-view").style.display = "none";
+    }
+
+
+    // --- Initialization and Event Listeners ---
+    
+    // Attach click event to all state cards
+    document.querySelectorAll(".state-card").forEach(card => {
+        card.addEventListener("click", () => {
+            const state = card.getAttribute("data-state");
+            showPlaces(state);
+        });
+    });
+
+function goToTicketSite(selectElement) {
+            const url = selectElement.value;
+            
+            if (url) {
+                window.location.href = url;
+            } 
+        }
+
+        // FIX: Ensures the dropdown resets to "All" upon returning from back navigation.
+        window.addEventListener('pageshow', (event) => {
+            const selectElement = document.getElementById('ticket-category');
+            if (selectElement) {
+                selectElement.value = '';
+            }
+        }); 
+</script>
+
+</body>
+</html>
